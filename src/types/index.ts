@@ -11,7 +11,7 @@ export type EstadoTurno =
   | 'PendientePago'
   | 'PagoRechazado';
 
-export type OrigenTurno = 'Web' | 'Administrativo' | 'Profesional' | 'Caja' | 'Manual';
+export type OrigenTurno = 'Web' | 'Administrativo' | 'Profesional' | 'Caja' | 'Manual' | 'Chat';
 
 export type MedioPago = 'Efectivo' | 'MercadoPago' | 'Transferencia' | 'Tarjeta' | 'Otro';
 
