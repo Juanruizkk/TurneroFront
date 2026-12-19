@@ -4,11 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   BuildingIcon, TagIcon, MapPinIcon, ClockIcon,
   SettingsIcon, SaveIcon, CheckIcon, GlobeIcon, PhoneIcon,
-  MailIcon, Loader2Icon, AlertCircleIcon, LinkIcon,
+  MailIcon, Loader2Icon, AlertCircleIcon, LinkIcon, PlugIcon, BotIcon,
 } from 'lucide-react';
 import { useAuth, tienePermiso } from '../../contexts/AuthContext';
 import { ajustesApi } from '../../api/ajustes';
 import { SlugEditor } from '../../components/admin/SlugEditor';
+import { IntegracionPentaBot } from '../../components/admin/IntegracionPentaBot';
 import { SucursalImageUploader } from '../../components/admin/SucursalImageUploader';
 import type { AjustesSucursal, DiaSemana, FranjaHoraria, ModoConfirmacionTurnos } from '../../types';
 import { DIAS_SEMANA, DIAS_LABELS, RUBROS_DISPONIBLES, MONEDAS } from '../../types';
@@ -192,6 +193,7 @@ export function Ajustes() {
     useRef<HTMLDivElement>(null),
     useRef<HTMLDivElement>(null),
     useRef<HTMLDivElement>(null),
+    useRef<HTMLDivElement>(null),
   ];
 
   const tabs = [
@@ -200,6 +202,7 @@ export function Ajustes() {
     { label: 'Horarios',      icon: ClockIcon    },
     { label: 'Configuración', icon: SettingsIcon },
     { label: 'URL Pública',   icon: LinkIcon     },
+    { label: 'Integraciones', icon: PlugIcon     },
   ];
 
   // Load ajustes
@@ -858,6 +861,23 @@ export function Ajustes() {
             >
               {user?.sucursalId ? (
                 <SlugEditor sucursalId={user.sucursalId} />
+              ) : (
+                <p className="text-sm text-text-muted">No se encontró el ID de la sucursal.</p>
+              )}
+            </SectionCard>
+
+            {/* ── SECCIÓN 6: INTEGRACIONES ───────────────────────────── */}
+            <SectionCard
+              sectionRef={refs[5]}
+              icon={BotIcon}
+              title="Conectar con PentaBot"
+              description="Tu bot de PentaBot ofrece horarios, reserva y gestiona turnos por WhatsApp e Instagram."
+            >
+              {user?.sucursalId ? (
+                <IntegracionPentaBot
+                  sucursalId={user.sucursalId}
+                  puedeGestionar={!!user.esOwner || user.rol === 'Administrativo'}
+                />
               ) : (
                 <p className="text-sm text-text-muted">No se encontró el ID de la sucursal.</p>
               )}
