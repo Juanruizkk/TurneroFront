@@ -36,6 +36,8 @@ import { Agenda } from './pages/admin/Agenda';
 import { AppointmentDetail } from './pages/admin/AppointmentDetail';
 import { Clientes } from './pages/admin/Clientes';
 import { Servicios } from './pages/admin/Servicios';
+import { Productos } from './pages/admin/Productos';
+import { Pedidos } from './pages/admin/Pedidos';
 import { Caja } from './pages/admin/Caja';
 import { Usuarios } from './pages/admin/Usuarios';
 import { Ajustes } from './pages/admin/Ajustes';
@@ -85,6 +87,8 @@ export function App() {
           <Route path="/admin/turnos"   element={<ProtectedRoute><AdminRoute><Agenda /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/clientes" element={<ProtectedRoute><AdminRoute><Clientes /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/servicios" element={<ProtectedRoute><AdminRoute><Servicios /></AdminRoute></ProtectedRoute>} />
+          <Route path="/admin/productos" element={<ProtectedRoute><AdminRoute><Productos /></AdminRoute></ProtectedRoute>} />
+          <Route path="/admin/pedidos" element={<ProtectedRoute><AdminRoute><Pedidos /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/caja"     element={<ProtectedRoute><AdminRoute><Caja /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/usuarios" element={<ProtectedRoute><AdminRoute><Usuarios /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/ajustes"   element={<ProtectedRoute><AdminRoute><Ajustes /></AdminRoute></ProtectedRoute>} />

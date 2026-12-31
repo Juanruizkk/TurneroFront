@@ -7,9 +7,11 @@ import {
   ClockIcon,
   CalendarIcon,
   SparklesIcon,
+  ShoppingBagIcon,
 } from 'lucide-react';
 import { publicoApi } from '../../api/publico';
 import { ApiError } from '../../api/client';
+import { Tienda } from '../../components/tienda/Tienda';
 import { formatMoneda, formatFechaLarga, formatHora, buildGoogleCalendarUrl } from '../../types';
 import type { Servicio, Turno, SlotDisponible, ModalidadPrestacion } from '../../types';
 
@@ -68,6 +70,9 @@ export function BookingFlow(props: BookingFlowProps = {}) {
 
   // Result
   const [turnoCreado, setTurnoCreado] = useState<Turno | null>(null);
+  // Oferta de productos al terminar (slug de la tienda, vacío si no hay productos)
+  const [tiendaSlug, setTiendaSlug] = useState('');
+  const [tiendaOpen, setTiendaOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -113,6 +118,9 @@ export function BookingFlow(props: BookingFlowProps = {}) {
           abiertos[dia] = (h as { abierto: boolean }).abierto;
         }
         setHorariosAbiertos(abiertos);
+        return publicoApi.productosBySlug(p.slug).then((productos) => {
+          if (productos.length > 0) setTiendaSlug(p.slug);
+        });
       })
       .catch(() => {});
   }, []);
@@ -687,6 +695,19 @@ export function BookingFlow(props: BookingFlowProps = {}) {
                 </div>
               )}
 
+              {turnoCreado && tiendaSlug && (
+                <button
+                  onClick={() => setTiendaOpen(true)}
+                  className="w-full max-w-md mx-auto mb-6 flex items-center gap-4 text-left rounded-2xl border border-primary-light/40 bg-primary/25 hover:bg-primary/40 p-5 transition-colors"
+                >
+                  <ShoppingBagIcon className="w-7 h-7 text-white flex-shrink-0" />
+                  <span>
+                    <span className="block font-bold text-white">¿Querés llevarte algo?</span>
+                    <span className="block text-sm text-white/75">Mirá los productos y pedilos por WhatsApp.</span>
+                  </span>
+                </button>
+              )}
+
               <div className="max-w-md mx-auto space-y-3">
                 {turnoCreado && (
                   <a
@@ -711,6 +732,8 @@ export function BookingFlow(props: BookingFlowProps = {}) {
 
         </AnimatePresence>
       </main>
+
+      {tiendaOpen && <Tienda slug={tiendaSlug} turno={turnoCreado} onClose={() => setTiendaOpen(false)} />}
     </div>
   );
 }

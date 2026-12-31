@@ -678,3 +678,83 @@ export function calcularMontoSena(servicio: Servicio): number {
     return Math.round((servicio.precio * servicio.valorSena) / 100);
   return 0;
 }
+
+// ─── Productos y pedidos ──────────────────────────────────────────────────────
+
+export type TipoPresentacion = 'Unidad' | 'Frasco' | 'Pomo' | 'Pote' | 'Caja' | 'Pack' | 'Par' | 'Kit';
+
+export type EstadoPedido = 'Pendiente' | 'Confirmado' | 'Cobrado' | 'Cancelado';
+
+export interface ProductoDto {
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  presentacion: TipoPresentacion;
+  contenido: string | null;
+  stockMinimo: number | null;
+  categoria: string | null;
+  activo: boolean;
+}
+
+export interface Producto extends ProductoDto {
+  id: string;
+  stock: number;
+  stockBajo: boolean;
+  /** La primera es la portada. */
+  imagenes: { id: string; url: string }[];
+}
+
+export interface EstadoTienda {
+  publicada: boolean;
+  motivo?: string;
+}
+
+export interface ProductoPublico {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  /** Ej: "frasco 500 ml" */
+  presentacion: string;
+  categoria?: string;
+  imagenes: string[];
+  ultimasUnidades: boolean;
+  /** Tope para el carrito. 0 = sin stock. */
+  maximoPorPedido: number;
+}
+
+export interface CrearPedidoDto {
+  nombre: string;
+  telefono: string;
+  nota?: string;
+  turnoId?: string;
+  items: { productoId: string; cantidad: number }[];
+}
+
+export interface PedidoCreado {
+  numero: number;
+  total: number;
+  whatsappUrl: string;
+}
+
+export interface Pedido {
+  id: string;
+  numero: number;
+  estado: EstadoPedido;
+  clienteNombre: string;
+  clienteTelefono: string;
+  clienteWhatsapp?: string;
+  nota?: string;
+  total: number;
+  turnoId?: string;
+  turnoFecha?: string;
+  fechaCreacion: string;
+  medioPago?: MedioPago;
+  items: {
+    productoId: string;
+    nombreProducto: string;
+    presentacion: string;
+    precioUnitario: number;
+    cantidad: number;
+  }[];
+}

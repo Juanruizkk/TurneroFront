@@ -22,6 +22,8 @@ import {
   XIcon,
   CreditCardIcon,
   BookOpenIcon,
+  PackageIcon,
+  ShoppingBagIcon,
 } from 'lucide-react';
 import logo from '../../assets/logo.png';
 import { useSignalR, type TurnoNotificacion } from '../../hooks/useSignalR';
@@ -54,6 +56,8 @@ const navSections = [
       { name: 'Turnos',    path: '/admin/turnos',   icon: ClockIcon },
       { name: 'Clientes',  path: '/admin/clientes',  icon: UsersIcon  },
       { name: 'Servicios', path: '/admin/servicios', icon: ScissorsIcon },
+      { name: 'Productos', path: '/admin/productos', icon: PackageIcon },
+      { name: 'Pedidos',   path: '/admin/pedidos',   icon: ShoppingBagIcon },
       { name: 'Equipo',    path: '/admin/usuarios',  icon: Users2Icon  },
     ],
   },
@@ -185,6 +189,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             <ul className="space-y-1">
               {section.items.filter((item) => {
                 if (item.path === '/admin/usuarios')    return esAdmin;
+                if (item.path === '/admin/productos')   return esAdmin;
+                if (item.path === '/admin/pedidos')     return esAdmin || user?.rol === 'Caja';
                 if (item.path === '/admin/ajustes')     return esAdmin || tienePermiso(user, 'GestionarAjustes');
                 if (item.path === '/admin/suscripcion') return user?.esOwner ?? false;
                 if (item.path === '/admin/caja')        return tienePermiso(user, 'CargarCobranzas');

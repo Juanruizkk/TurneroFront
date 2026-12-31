@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { PerfilPublico, Servicio, SlotDisponible, Turno } from '../types';
+import type { CrearPedidoDto, PedidoCreado, PerfilPublico, ProductoPublico, Servicio, SlotDisponible, Turno } from '../types';
 
 export interface ReservarTurnoDto {
   nombre: string;
@@ -25,6 +25,13 @@ export const publicoApi = {
 
   reservarBySlug: (slug: string, dto: ReservarTurnoDto) =>
     api.post<Turno>(`/publico/${slug}/reservar`, dto),
+
+  // Tienda: lista vacía si la sucursal no tiene productos o no la publicó
+  productosBySlug: (slug: string) =>
+    api.get<ProductoPublico[]>(`/publico/${slug}/productos`),
+
+  crearPedido: (slug: string, dto: CrearPedidoDto) =>
+    api.post<PedidoCreado>(`/publico/${slug}/pedidos`, dto),
 
   // Legacy (para BookingFlow con VITE_SUCURSAL_ID — endpoints públicos por ID)
   perfil: (sucursalId: string) =>

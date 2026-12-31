@@ -10,11 +10,13 @@ import {
   ClockIcon,
   ScissorsIcon,
   TimerIcon,
+  ShoppingBagIcon,
 } from 'lucide-react';
 import { publicoApi } from '../../api/publico';
 import type { PerfilPublico, Servicio, DiaSemana } from '../../types';
 import { DIAS_SEMANA, DIAS_LABELS } from '../../types';
 import { BookingFlow } from './BookingFlow';
+import { Tienda } from '../../components/tienda/Tienda';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -113,6 +115,8 @@ export function SucursalPage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [isTiendaOpen, setIsTiendaOpen] = useState(false);
+  const [hayProductos, setHayProductos] = useState(false);
   const [servicios, setServicios] = useState<Servicio[]>([]);
 
   useEffect(() => {
@@ -125,6 +129,10 @@ export function SucursalPage() {
         publicoApi
           .serviciosBySlug(slug)
           .then((svcs) => setServicios(svcs.filter((s) => s.activo)))
+          .catch(() => {});
+        publicoApi
+          .productosBySlug(slug)
+          .then((productos) => setHayProductos(productos.length > 0))
           .catch(() => {});
       })
       .catch(() => setNotFound(true))
@@ -197,6 +205,7 @@ export function SucursalPage() {
             </span>
           </div>
 
+          <div className="flex flex-wrap gap-3">
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={() => setIsBookingOpen(true)}
@@ -205,6 +214,17 @@ export function SucursalPage() {
             <CalendarCheckIcon className="w-4 h-4" />
             Reservar turno
           </motion.button>
+          {hayProductos && (
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setIsTiendaOpen(true)}
+              className="flex items-center gap-2 px-6 py-3 rounded-button bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-md text-white font-heading font-bold text-sm transition-colors"
+            >
+              <ShoppingBagIcon className="w-4 h-4" />
+              Ver productos
+            </motion.button>
+          )}
+          </div>
         </div>
 
         {/* ── 3-col grid ───────────────────────────────────────────────────── */}
@@ -344,6 +364,8 @@ export function SucursalPage() {
           />
         </div>
       )}
+
+      {isTiendaOpen && slug && <Tienda slug={slug} onClose={() => setIsTiendaOpen(false)} />}
     </div>
   );
 }
