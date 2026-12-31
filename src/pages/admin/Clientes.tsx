@@ -15,18 +15,25 @@ import {
   StarIcon,
   AlertCircleIcon,
   CalendarIcon,
+  CalendarCheckIcon,
+  MessageCircleIcon,
 } from 'lucide-react';
 import { clientesApi } from '../../api/clientes';
 import { ClienteFichaDrawer } from '../../components/admin/ClienteFichaDrawer';
+import { COLORES, SemaforoBadge, SemaforoNotas, VisitaModal, formatDia, sePuedeRecordar } from '../../components/admin/SemaforoCliente';
+import { useSemaforo } from '../../hooks/useSemaforo';
 import { ToastContainer } from '../../components/ui/Toast';
 import { Pagination } from '../../components/ui/Pagination';
 import { useToast } from '../../hooks/useToast';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 import { usePagination } from '../../hooks/usePagination';
 import { useAuth, tienePermiso } from '../../contexts/AuthContext';
-import type { Cliente, CrearClienteDto } from '../../types';
+import type { Cliente, ColorSemaforo, CrearClienteDto } from '../../types';
 
 type Tab = 'activos' | 'archivados';
+type Filtro = 'Todos' | 'ParaRecordar' | ColorSemaforo;
+
+const FILTROS: Filtro[] = ['Todos', 'ParaRecordar', 'Verde', 'Amarillo', 'Rojo', 'SinVisitas'];
 
 const EMPTY_FORM: CrearClienteDto = {
   sucursalId: '',
@@ -55,6 +62,11 @@ export function Clientes() {
   const [saving, setSaving] = useState(false);
   const [fichaCliente, setFichaCliente] = useState<Cliente | null>(null);
 
+  const semaforo = useSemaforo(addToast);
+  const [filtro, setFiltro] = useState<Filtro>('Todos');
+  const [visitaCliente, setVisitaCliente] = useState<Cliente | null>(null);
+  const conSemaforo = semaforo.habilitado && tab === 'activos';
+
   const cargar = () => {
     setLoading(true);
     Promise.all([
@@ -71,7 +83,17 @@ export function Clientes() {
 
   useEffect(() => { cargar(); }, []);
 
-  const listaActual = tab === 'activos' ? clientes : archivados;
+  const pasaFiltro = (c: Cliente, f: Filtro) => {
+    const estado = semaforo.estadoDe(c.id);
+    return f === 'Todos' || (f === 'ParaRecordar' ? estado.paraRecordar : estado.color === f);
+  };
+
+  const porFiltro = conSemaforo ? clientes.filter((c) => pasaFiltro(c, filtro)) : clientes;
+  // Para recordar: primero los que hace más que no vienen
+  if (conSemaforo && filtro === 'ParaRecordar')
+    porFiltro.sort((a, b) => (semaforo.estadoDe(b.id).dias ?? 0) - (semaforo.estadoDe(a.id).dias ?? 0));
+
+  const listaActual = tab === 'activos' ? porFiltro : archivados;
 
   const filtrados = listaActual.filter((c) => {
     const q = search.toLowerCase();
@@ -148,6 +170,7 @@ export function Clientes() {
       await clientesApi.desarchivar(c.id);
       setArchivados((prev) => prev.filter((x) => x.id !== c.id));
       setClientes((prev) => [{ ...c, activo: true, fechaArchivado: undefined }, ...prev]);
+      semaforo.recargar();
       addToast('success', `${c.nombre} ${c.apellido} desarchivado.`);
     } catch {
       addToast('error', 'No se pudo desarchivar el cliente.');
@@ -224,6 +247,30 @@ export function Clientes() {
         />
       </div>
 
+      {/* Filtros del semáforo */}
+      {conSemaforo && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por semáforo">
+          {FILTROS.map((f) => {
+            const activo = filtro === f;
+            const color  = f === 'Todos' || f === 'ParaRecordar' ? null : COLORES[f];
+            return (
+              <button
+                key={f}
+                aria-pressed={activo}
+                onClick={() => { setFiltro(f); setPage(1); }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-sm font-medium transition-colors ${
+                  activo ? 'border-primary bg-primary/10 text-primary-dark' : 'border-border bg-surface text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                {color && <span className={`w-2 h-2 rounded-full ${color.punto}`} />}
+                {f === 'ParaRecordar' ? 'Para recordar' : color?.nombre ?? 'Todos'}
+                <span className="tabular-nums">({clientes.filter((c) => pasaFiltro(c, f)).length})</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Table */}
       <div className="bg-surface rounded-card border border-border shadow-sm overflow-hidden">
         {loading ? (
@@ -239,10 +286,10 @@ export function Clientes() {
               }
             </div>
             <h3 className="font-heading font-bold text-text-primary mb-1">
-              {search ? 'Sin resultados' : tab === 'archivados' ? 'Sin clientes archivados' : 'Sin clientes'}
+              {search ? 'Sin resultados' : conSemaforo && filtro !== 'Todos' ? 'Sin clientes en este filtro' : tab === 'archivados' ? 'Sin clientes archivados' : 'Sin clientes'}
             </h3>
             <p className="text-text-secondary text-sm">
-              {search ? 'Intentá con otra búsqueda.' : tab === 'activos' ? 'Creá el primer cliente.' : ''}
+              {search ? 'Intentá con otra búsqueda.' : conSemaforo && filtro !== 'Todos' ? (filtro === 'ParaRecordar' ? 'No hay nadie a quien escribirle por ahora.' : 'Probá con otro color.') : tab === 'activos' ? 'Creá el primer cliente.' : ''}
             </p>
           </div>
         ) : (
@@ -285,12 +332,26 @@ export function Clientes() {
                                 No-show
                               </span>
                             )}
+                            {conSemaforo && <SemaforoBadge estado={semaforo.estadoDe(c.id)} />}
                           </div>
-                          {c.ultimaVisita && (
+                          {conSemaforo && <SemaforoNotas estado={semaforo.estadoDe(c.id)} />}
+                          {/* En el celular la columna de acciones queda fuera de la pantalla */}
+                          {conSemaforo && puedeVerTelefono && sePuedeRecordar(semaforo.estadoDe(c.id)) && (
+                            <button
+                              onClick={() => semaforo.recordar(c.id)}
+                              disabled={semaforo.ocupado}
+                              className="md:hidden inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1.5 border border-green-600/30 text-green-700 rounded-button text-xs font-semibold disabled:opacity-50"
+                            >
+                              <MessageCircleIcon className="w-3.5 h-3.5" /> Recordar
+                            </button>
+                          )}
+                          {(conSemaforo ? semaforo.estadoDe(c.id).ultimaVisita : c.ultimaVisita) && (
                             <span className="hidden sm:flex items-center gap-1 mt-0.5 text-xs text-text-muted">
                               <CalendarIcon className="w-3 h-3 flex-shrink-0" />
                               <span className="truncate">
-                                {new Date(c.ultimaVisita).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                {conSemaforo
+                                  ? formatDia(semaforo.estadoDe(c.id).ultimaVisita!)
+                                  : new Date(c.ultimaVisita!).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
                               </span>
                             </span>
                           )}
@@ -327,6 +388,27 @@ export function Clientes() {
                       <div className="flex items-center gap-1.5 justify-end">
                         {tab === 'activos' ? (
                           <>
+                            {conSemaforo && puedeVerTelefono && sePuedeRecordar(semaforo.estadoDe(c.id)) && (
+                              <button
+                                onClick={() => semaforo.recordar(c.id)}
+                                disabled={semaforo.ocupado}
+                                className="p-1.5 text-green-700 hover:bg-green-50 rounded-md transition-colors disabled:opacity-50"
+                                title="Recordar por WhatsApp"
+                                aria-label={`Recordar por WhatsApp a ${c.nombre} ${c.apellido}`}
+                              >
+                                <MessageCircleIcon className="w-4 h-4" />
+                              </button>
+                            )}
+                            {conSemaforo && (
+                              <button
+                                onClick={() => setVisitaCliente(c)}
+                                className="p-1.5 text-text-secondary hover:text-primary hover:bg-primary/10 rounded-md transition-colors"
+                                title="Vino hoy"
+                                aria-label={`Registrar visita de ${c.nombre} ${c.apellido}`}
+                              >
+                                <CalendarCheckIcon className="w-4 h-4" />
+                              </button>
+                            )}
                             <button
                               onClick={() => openEdit(c)}
                               className="p-1.5 text-text-secondary hover:text-primary hover:bg-primary/10 rounded-md transition-colors"
@@ -457,7 +539,13 @@ export function Clientes() {
       <ClienteFichaDrawer
         cliente={fichaCliente}
         onClose={() => setFichaCliente(null)}
+        semaforo={semaforo.habilitado ? semaforo : undefined}
+        onVisita={setVisitaCliente}
       />
+
+      {visitaCliente && (
+        <VisitaModal cliente={visitaCliente} semaforo={semaforo} onClose={() => setVisitaCliente(null)} />
+      )}
     </div>
   );
 }

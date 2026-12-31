@@ -27,6 +27,9 @@ export const superAdminApi = {
 
   toggleEstado: (id: string) =>
     api.patch<SucursalSuperAdmin>(`${BASE}/${id}/estado`, {}),
+
+  cambiarSemaforo: (id: string, habilitado: boolean) =>
+    api.patch<SucursalSuperAdmin>(`${BASE}/${id}/semaforo`, { habilitado }),
 };
 
 export const planesApi = {

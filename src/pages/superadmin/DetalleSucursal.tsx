@@ -75,6 +75,7 @@ export function DetalleSucursal() {
   const [sucursal, setSucursal]   = useState<SucursalSuperAdmin | null>(null);
   const [historial, setHistorial] = useState<PagoSuscripcionHistorial[]>([]);
   const [loading, setLoading]     = useState(true);
+  const [cambiandoSemaforo, setCambiandoSemaforo] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -107,6 +108,20 @@ export function DetalleSucursal() {
       addToast('success', `Sucursal ${updated.activa ? 'activada' : 'desactivada'} correctamente.`);
     } catch {
       addToast('error', 'No se pudo cambiar el estado.');
+    }
+  };
+
+  const toggleSemaforo = async () => {
+    if (!sucursal) return;
+    setCambiandoSemaforo(true);
+    try {
+      const updated = await superAdminApi.cambiarSemaforo(sucursal.id, !sucursal.semaforoHabilitado);
+      setSucursal(updated);
+      addToast('success', `Semáforo de clientes ${updated.semaforoHabilitado ? 'habilitado' : 'deshabilitado'}.`);
+    } catch {
+      addToast('error', 'No se pudo cambiar el semáforo de clientes.');
+    } finally {
+      setCambiandoSemaforo(false);
     }
   };
 
@@ -268,6 +283,32 @@ export function DetalleSucursal() {
             </div>
           )}
         </motion.div>
+      </div>
+
+      {/* Funciones opcionales */}
+      <div className="bg-surface rounded-card border border-border p-6">
+        <h3 className="font-heading font-semibold text-text-primary mb-4">Funciones opcionales</h3>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p id="semaforo-label" className="text-sm font-medium text-text-primary">Semáforo de clientes</p>
+            <p className="text-sm text-text-secondary mt-0.5">
+              Muestra hace cuánto no viene cada cliente y permite recordarle por WhatsApp. Si lo apagás, no se borra nada.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={sucursal.semaforoHabilitado}
+            aria-labelledby="semaforo-label"
+            onClick={toggleSemaforo}
+            disabled={cambiandoSemaforo}
+            className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 ${
+              sucursal.semaforoHabilitado ? 'bg-primary' : 'bg-slate-300'
+            }`}
+          >
+            <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${sucursal.semaforoHabilitado ? 'translate-x-6' : 'translate-x-1'}`} />
+          </button>
+        </div>
       </div>
 
       {/* Historial de pagos de suscripción */}

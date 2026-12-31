@@ -204,6 +204,35 @@ export interface Cliente {
   ultimaVisita?: string;
 }
 
+// ─── Semáforo de clientes ─────────────────────────────────────────────────────
+
+export type ColorSemaforo = 'Verde' | 'Amarillo' | 'Rojo' | 'SinVisitas';
+
+export interface SemaforoCliente {
+  clienteId: string;
+  color: ColorSemaforo;
+  /** AAAA-MM-DD */
+  ultimaVisita?: string | null;
+  dias?: number | null;
+  /** Solo si la última visita se cargó a mano: permite deshacerla. */
+  visitaManualId?: string | null;
+  proximoTurno?: string | null;
+  recordatorio?: { id: string; fecha: string; dias: number; usuario?: string | null } | null;
+  paraRecordar: boolean;
+}
+
+export interface ActualizarSemaforoDto {
+  diasVerde: number;
+  diasAmarillo: number;
+  diasPausaRecordatorio: number;
+  mensaje: string;
+}
+
+export interface SemaforoConfig extends ActualizarSemaforoDto {
+  /** Lo prende la plataforma desde el superadmin. */
+  habilitado: boolean;
+}
+
 export interface ClienteFicha {
   id: string;
   nombre: string;
@@ -286,6 +315,7 @@ export interface SucursalSuperAdmin {
   telefono: string;
   email: string;
   activa: boolean;
+  semaforoHabilitado: boolean;
   fechaCreacion: string; // ISO 8601
   /** True si es una demo efímera (se auto-destruye al vencer). */
   esDemo: boolean;

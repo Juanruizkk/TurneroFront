@@ -4,14 +4,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   BuildingIcon, TagIcon, MapPinIcon, ClockIcon,
   SettingsIcon, SaveIcon, CheckIcon, GlobeIcon, PhoneIcon,
-  MailIcon, Loader2Icon, AlertCircleIcon, LinkIcon, PlugIcon, BotIcon,
+  MailIcon, Loader2Icon, AlertCircleIcon, LinkIcon, PlugIcon, BotIcon, GaugeIcon,
 } from 'lucide-react';
 import { useAuth, tienePermiso } from '../../contexts/AuthContext';
 import { ajustesApi } from '../../api/ajustes';
+import { semaforoApi } from '../../api/semaforo';
+import { SemaforoAjustes } from '../../components/admin/SemaforoAjustes';
 import { SlugEditor } from '../../components/admin/SlugEditor';
 import { IntegracionPentaBot } from '../../components/admin/IntegracionPentaBot';
 import { SucursalImageUploader } from '../../components/admin/SucursalImageUploader';
-import type { AjustesSucursal, DiaSemana, FranjaHoraria, ModoConfirmacionTurnos } from '../../types';
+import type { AjustesSucursal, DiaSemana, FranjaHoraria, ModoConfirmacionTurnos, SemaforoConfig } from '../../types';
 import { DIAS_SEMANA, DIAS_LABELS, RUBROS_DISPONIBLES, MONEDAS } from '../../types';
 
 // ─── Default state ────────────────────────────────────────────────────────────
@@ -166,6 +168,16 @@ export function Ajustes() {
   const [activeTab, setActiveTab] = useState(0);
   const [anticUnidad, setAnticUnidad] = useState<'minutos' | 'horas'>('minutos');
 
+  // Solo lo configuran Owner y Administrativo, y solo si la plataforma lo habilitó
+  const esAdmin = !!user?.esOwner || user?.rol === 'Administrativo';
+  const [semaforo, setSemaforo] = useState<SemaforoConfig | null>(null);
+  useEffect(() => {
+    if (!esAdmin || !user?.sucursalId) return;
+    semaforoApi.obtener()
+      .then((c) => setSemaforo(c.habilitado ? c : null))
+      .catch(() => setError('No se pudieron cargar los ajustes del semáforo de clientes.'));
+  }, [esAdmin, user?.sucursalId]);
+
   const textarea24hRef = useRef<HTMLTextAreaElement>(null);
   const textarea3hRef  = useRef<HTMLTextAreaElement>(null);
 
@@ -194,6 +206,7 @@ export function Ajustes() {
     useRef<HTMLDivElement>(null),
     useRef<HTMLDivElement>(null),
     useRef<HTMLDivElement>(null),
+    useRef<HTMLDivElement>(null),
   ];
 
   const tabs = [
@@ -203,6 +216,7 @@ export function Ajustes() {
     { label: 'Configuración', icon: SettingsIcon },
     { label: 'URL Pública',   icon: LinkIcon     },
     { label: 'Integraciones', icon: PlugIcon     },
+    ...(semaforo ? [{ label: 'Semáforo', icon: GaugeIcon }] : []),
   ];
 
   // Load ajustes
@@ -882,6 +896,18 @@ export function Ajustes() {
                 <p className="text-sm text-text-muted">No se encontró el ID de la sucursal.</p>
               )}
             </SectionCard>
+
+            {/* ── SECCIÓN 7: SEMÁFORO DE CLIENTES ────────────────────── */}
+            {semaforo && (
+              <SectionCard
+                sectionRef={refs[6]}
+                icon={GaugeIcon}
+                title="Semáforo de clientes"
+                description="El color de cada cliente según los días que pasaron desde su última visita."
+              >
+                <SemaforoAjustes inicial={semaforo} />
+              </SectionCard>
+            )}
 
           </div>
         )}

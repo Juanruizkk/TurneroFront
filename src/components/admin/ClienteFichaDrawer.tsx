@@ -13,6 +13,8 @@ import {
   ClockIcon,
 } from 'lucide-react';
 import { clientesApi } from '../../api/clientes';
+import { SemaforoPanel, formatDia } from './SemaforoCliente';
+import type { Semaforo } from '../../hooks/useSemaforo';
 import { StatusBadge } from '../ui/StatusBadge';
 import type { Cliente, ClienteFicha, EstadoTurno } from '../../types';
 import { useAuth, tienePermiso } from '../../contexts/AuthContext';
@@ -20,6 +22,9 @@ import { useAuth, tienePermiso } from '../../contexts/AuthContext';
 interface Props {
   cliente: Cliente | null;
   onClose: () => void;
+  /** Ausente si la sucursal no tiene habilitado el semáforo. */
+  semaforo?: Semaforo;
+  onVisita?: (cliente: Cliente) => void;
 }
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
@@ -45,7 +50,7 @@ function FechaCorta({ iso }: { iso: string }) {
   );
 }
 
-export function ClienteFichaDrawer({ cliente, onClose }: Props) {
+export function ClienteFichaDrawer({ cliente, onClose, semaforo, onVisita }: Props) {
   const { user } = useAuth();
   const puedeVerTelefono = tienePermiso(user, 'VerTelefonoClientes');
   const open = !!cliente;
@@ -64,6 +69,10 @@ export function ClienteFichaDrawer({ cliente, onClose }: Props) {
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [cliente?.id]);
+
+  const ultima = semaforo && cliente
+    ? semaforo.estadoDe(cliente.id).ultimaVisita
+    : ficha?.ultimoTurno;
 
   return ReactDOM.createPortal(
     <AnimatePresence>
@@ -147,6 +156,15 @@ export function ClienteFichaDrawer({ cliente, onClose }: Props) {
             {/* ── Body ────────────────────────────────────────────────────── */}
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
 
+              {semaforo && cliente!.activo && (
+                <SemaforoPanel
+                  cliente={cliente!}
+                  semaforo={semaforo}
+                  puedeRecordar={puedeVerTelefono}
+                  onVisita={() => onVisita?.(cliente!)}
+                />
+              )}
+
               {loading && (
                 <div className="flex justify-center py-12">
                   <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -167,7 +185,7 @@ export function ClienteFichaDrawer({ cliente, onClose }: Props) {
                     <StatCard
                       label="Turnos totales"
                       value={ficha.totalTurnos}
-                      sub={ficha.ultimoTurno ? `Último: ${new Date(ficha.ultimoTurno).toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })}` : undefined}
+                      sub={ultima ? `${semaforo ? 'Última visita' : 'Último'}: ${semaforo ? formatDia(ultima) : new Date(ultima).toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })}` : undefined}
                     />
                     <StatCard
                       label="Total cobrado"
