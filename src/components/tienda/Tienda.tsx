@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftIcon,
   CheckCircleIcon,
@@ -148,6 +148,10 @@ export function Tienda({ slug, onClose, turno }: TiendaProps) {
   const categorias = Array.from(new Set((productos ?? []).flatMap((p) => p.categoria ?? [])));
   const visibles   = (productos ?? []).filter((p) => !categoria || p.categoria === categoria);
 
+  // Cada vista empieza desde arriba, sin heredar el scroll de la anterior
+  const scroll = useRef<HTMLDivElement>(null);
+  useEffect(() => { scroll.current?.scrollTo(0, 0); }, [vista, pedido]);
+
   const volver = () => {
     if (vista === 'carrito' && !pedido) setVista('catalogo');
     else onClose();
@@ -182,7 +186,9 @@ export function Tienda({ slug, onClose, turno }: TiendaProps) {
 
   return (
     <ModalPortal>
-      <div role="dialog" aria-modal="true" aria-label="Productos" className="fixed inset-0 z-[60] overflow-y-auto bg-black/80 backdrop-blur-xl font-body">
+      <div role="dialog" aria-modal="true" aria-label="Productos" className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-xl font-body">
+        {/* El scroll va adentro: con backdrop-blur, los elementos fixed se ubican respecto de este diálogo y se moverían con el contenido */}
+        <div ref={scroll} className="h-full overflow-y-auto">
         <header className="sticky top-0 z-10 border-b border-white/15 bg-black/60 backdrop-blur-md px-4 sm:px-6 py-4">
           <div className="max-w-4xl mx-auto flex items-center justify-between">
             <button onClick={volver} aria-label="Volver" className="p-2 -ml-2 text-white/70 hover:text-white transition-colors">
@@ -358,6 +364,7 @@ export function Tienda({ slug, onClose, turno }: TiendaProps) {
             </form>
           )}
         </main>
+        </div>
 
         {/* ── Barra del carrito ── */}
         {vista === 'catalogo' && !pedido && unidades > 0 && (
