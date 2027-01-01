@@ -356,6 +356,7 @@ export interface SucursalSuperAdmin {
   email: string;
   activa: boolean;
   semaforoHabilitado: boolean;
+  asistentesHabilitado: boolean;
   fechaCreacion: string; // ISO 8601
   /** True si es una demo efímera (se auto-destruye al vencer). */
   esDemo: boolean;

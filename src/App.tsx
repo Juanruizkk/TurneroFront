@@ -14,6 +14,7 @@ import { BookingFlow } from './pages/public/BookingFlow';
 import { TurnoToken } from './pages/public/TurnoToken';
 import { ForgotPassword } from './pages/public/ForgotPassword';
 import { ResetPassword } from './pages/public/ResetPassword';
+import { ConectarAsistente } from './pages/public/ConectarAsistente';
 import { SucursalPage } from './pages/public/SucursalPage';
 import ProbarDemo from './pages/public/ProbarDemo';
 
@@ -69,6 +70,9 @@ export function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/s/:slug" element={<SucursalPage />} />
+
+          {/* ── Permiso para conectar un asistente (Claude) ── */}
+          <Route path="/conectar-asistente" element={<ProtectedRoute><ConectarAsistente /></ProtectedRoute>} />
 
           {/* ── Admin (requiere auth, cualquier rol no-superadmin) ── */}
           <Route path="/admin" element={<ProtectedRoute><AdminRoute><Dashboard /></AdminRoute></ProtectedRoute>} />
