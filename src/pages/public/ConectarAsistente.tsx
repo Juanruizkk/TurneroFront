@@ -6,7 +6,7 @@ import { asistentesApi, type SolicitudConexion, type SolicitudConexionInfo } fro
 import { useAuth } from '../../contexts/AuthContext';
 
 const PUEDE = [
-  'Buscar clientes y ver horarios libres',
+  'Buscar clientes y ver horarios libres y productos',
   'Agendar turnos',
   'Registrar pagos de turnos, después de que los confirmes',
   'Ver a quién conviene recordarle y preparar el mensaje',

@@ -1592,8 +1592,30 @@
           <thead><tr><th>Pedido</th><th>Qué hace</th></tr></thead>
           <tbody>
             <tr><td>"Agendale un corte a Juan Pérez mañana a las 10"</td><td>Busca al cliente por nombre o teléfono y agenda. Si hay dos Juan Pérez, no está claro el servicio o el horario está ocupado, te pregunta antes de agendar.</td></tr>
-            <tr><td>"Registrá el pago de Ana, en efectivo"</td><td>Te muestra el turno, el monto y el medio, y lo registra en la caja cuando confirmás. La caja tiene que estar abierta.</td></tr>
+            <tr><td>"Registrá el pago de Ana, en efectivo"</td><td>Te muestra los datos y lo registra en la caja cuando confirmás. La caja tiene que estar abierta.</td></tr>
+            <tr><td>"¿Qué productos me quedan con poco stock?"</td><td>Te lista tus productos con precio y stock.</td></tr>
             <tr><td>"¿A quién le recuerdo de los amarillos?"</td><td>Te lista los clientes según el <a href="#semaforo">semáforo</a> y prepara el mensaje de WhatsApp. Lo enviás vos.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Cobrar un turno</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Pedilo con el cliente, el monto y el medio</strong><p>Por ejemplo: "Registrá 5.000 en efectivo al turno de Ana". Si no decís el monto, toma todo lo que falta pagar. Si no decís el medio, te lo pregunta.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Revisá los datos</strong><p>Te muestra el cliente, el servicio, el monto y los pagos que ese turno ya tiene, también los que cargaste desde el panel.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Confirmá</strong><p>Recién ahí se registra en la <a href="#caja">caja</a>, con la observación "Registrado con Claude".</p></div></div>
+        </div>
+        <ul>
+          <li><strong>Cobrar de más:</strong> podés cobrar más que el precio, por ejemplo si te dejan propina. Antes te avisa cuánto es la diferencia.</li>
+          <li><strong>Turno ya pagado:</strong> te dice cuánto cuesta y cuánto se cobró, y te pregunta si querés sumar otro pago.</li>
+        </ul>
+
+        <h3>Consultar productos</h3>
+        <p>Podés preguntar por todos tus <a href="#productos">productos</a>, o por un nombre o una categoría. Es solo consulta: para cargarlos, cambiar el stock o venderlos, usá el panel.</p>
+        <table class="config-table">
+          <thead><tr><th>Quién pregunta</th><th>Qué ve</th></tr></thead>
+          <tbody>
+            <tr><td>Dueño y administrativos</td><td>Todos los productos, también los inactivos, con precio, stock y aviso de stock bajo.</td></tr>
+            <tr><td>Resto del equipo</td><td>Los productos activos, con precio y si hay stock o no.</td></tr>
           </tbody>
         </table>
 
@@ -1603,6 +1625,17 @@
           <li>Los datos que le pidas, como nombres de clientes, montos y teléfonos, pasan por Anthropic, la empresa que hace Claude.</li>
           <li>Para cortar el acceso, hacé clic en <strong>Desconectar</strong> en esa misma tarjeta. Quien administra el negocio puede desconectar a cualquiera del equipo.</li>
         </ul>
+
+        <h3>Si algo no funciona</h3>
+        <table class="config-table">
+          <thead><tr><th>Qué pasa</th><th>Qué hacer</th></tr></thead>
+          <tbody>
+            <tr><td>Abrís la dirección en el navegador y da error 404</td><td>Es normal: no es una página. Pegala en los conectores de Claude, con <strong>/mcp</strong> al final.</td></tr>
+            <tr><td>Claude no encuentra una función, como los productos</td><td>Empezá un chat nuevo. Si sigue igual, desconectá MetaTurnos en los conectores de Claude y volvé a conectarlo.</td></tr>
+            <tr><td>Dice que la caja está cerrada</td><td>Abrila en <a href="#caja">Caja</a> y volvé a pedir el cobro.</td></tr>
+            <tr><td>Dice que no tenés permiso</td><td>Pedile a quien administra el negocio que revise tus <a href="#permisos">permisos</a>. El cambio rige sin volver a conectar.</td></tr>
+          </tbody>
+        </table>
       </section>
 
       <section class="section" id="equipo">
