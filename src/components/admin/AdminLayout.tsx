@@ -3,7 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth, tienePermiso } from '../../contexts/AuthContext';
 import { publicoApi } from '../../api/publico';
 import { turnosApi } from '../../api/turnos';
-import { notificacionesApi } from '../../api/notificaciones';
+import { notificacionesApi, type NotificacionDto } from '../../api/notificaciones';
+import { pedidosApi } from '../../api/pedidos';
+import { PEDIDOS_CAMBIO, PEDIDOS_NUEVO } from '../../utils/eventosPedidos';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboardIcon,
@@ -29,14 +31,32 @@ import logo from '../../assets/logo.png';
 import { useSignalR, type TurnoNotificacion } from '../../hooks/useSignalR';
 import DemoBanner from '../demo/DemoBanner';
 import ReportarProblema from '../soporte/ReportarProblema';
+import { NavPill } from './NavPill';
 
 interface Notificacion {
   id: string;
-  tipo: 'nuevo' | 'cancelado';
+  tipo: NotificacionDto['tipo'];
   mensaje: string;
   hora: string;
   leida: boolean;
 }
+
+const aNotificacion = (n: NotificacionDto): Notificacion => ({
+  id: n.id,
+  tipo: n.tipo,
+  mensaje: n.mensaje,
+  hora: new Date(n.fechaCreacion).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
+  leida: n.leida,
+});
+
+const COLOR_NOTIFICACION: Record<NotificacionDto['tipo'], string> = {
+  nuevo: 'bg-success', cancelado: 'bg-error', pedido: 'bg-primary', cuota: 'bg-amber-500',
+};
+
+const DESTINO_NOTIFICACION: Partial<Record<NotificacionDto['tipo'], string>> = {
+  pedido: '/admin/pedidos',
+  cuota:  '/admin/pedidos?filtro=ConSaldo',
+};
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -85,6 +105,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const [sucursalNombre, setSucursalNombre] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pendientesCount, setPendientesCount] = useState(0);
+  const [alertasPedidos, setAlertasPedidos] = useState({ pendientes: 0, conCuotaParaCobrar: 0 });
+  const vePedidos = esAdmin || user?.rol === 'Caja';
 
   // ── Notificaciones en tiempo real ────────────────────────────────────────
   const [notificaciones, setNotificaciones] = useState<Notificacion[]>([]);
@@ -113,6 +135,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     token: user?.token,
     onNuevoTurno:    (turno) => agregarNotificacion('nuevo', turno),
     onTurnoCancelado:(turno) => agregarNotificacion('cancelado', turno),
+    onNotificacion:  (n) => {
+      setNotificaciones((prev) => prev.some((x) => x.id === n.id) ? prev : [aNotificacion(n), ...prev].slice(0, 50));
+      window.dispatchEvent(new Event(PEDIDOS_NUEVO));
+    },
   });
 
   // Cargar notificaciones persistidas al montar (las que llegaron con la pestaña cerrada)
@@ -121,13 +147,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     notificacionesApi.getNoLeidas()
       .then((persistidas) => {
         if (persistidas.length === 0) return;
-        const convertidas = persistidas.map((n) => ({
-          id: n.id,
-          tipo: n.tipo,
-          mensaje: n.mensaje,
-          hora: new Date(n.fechaCreacion).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
-          leida: n.leida,
-        }));
+        const convertidas = persistidas.map(aNotificacion);
         // Agregar al frente del estado actual; deduplicar por id
         setNotificaciones((prev) => {
           const idsExistentes = new Set(prev.map((x) => x.id));
@@ -169,10 +189,42 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     return () => clearInterval(id);
   }, [user?.sucursalId]);
 
+  // Contador de Pedidos en el menú: al llegar uno, al cambiar algo en la página, y cada minuto
+  useEffect(() => {
+    if (!user?.sucursalId || !vePedidos) return;
+    const actualizar = () => { pedidosApi.alertas().then(setAlertasPedidos).catch(() => undefined); };
+    actualizar();
+    const id = setInterval(actualizar, 60_000);
+    window.addEventListener(PEDIDOS_CAMBIO, actualizar);
+    window.addEventListener(PEDIDOS_NUEVO, actualizar);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener(PEDIDOS_CAMBIO, actualizar);
+      window.removeEventListener(PEDIDOS_NUEVO, actualizar);
+    };
+  }, [user?.sucursalId, vePedidos]);
+
+  // Número que se muestra al lado de cada ítem del menú, con su explicación
+  const contadores: Record<string, { n: number; titulo: string }> = {
+    '/admin/turnos':  { n: pendientesCount, titulo: `${pendientesCount} turnos pendientes` },
+    '/admin/pedidos': {
+      n: alertasPedidos.pendientes + alertasPedidos.conCuotaParaCobrar,
+      titulo: `${alertasPedidos.pendientes} pedidos pendientes, ${alertasPedidos.conCuotaParaCobrar} con cuota para cobrar`,
+    },
+  };
+
   const currentPage =
     navSections.flatMap((s) => s.items).find((i) => location.pathname === i.path)?.name ?? 'Panel';
 
-  const sidebarContent = (
+  const esActivo = (path: string) =>
+    location.pathname === path || (path !== '/admin' && location.pathname.startsWith(path));
+  const activePath = navSections.flatMap((s) => s.items).find((i) => esActivo(i.path))?.path;
+
+  // Se renderiza dos veces (mobile y desktop): cada uno mide su propio contenedor
+  const navMobileRef = useRef<HTMLDivElement>(null);
+  const navDesktopRef = useRef<HTMLDivElement>(null);
+
+  const renderSidebar = (navRef: React.RefObject<HTMLDivElement>) => (
     <>
       <div className="h-16 flex items-center justify-center px-6 border-b border-border">
         <Link to="/admin" onClick={() => setSidebarOpen(false)}>
@@ -181,6 +233,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       </div>
 
       <div className="flex-1 overflow-y-auto py-6 px-4 pb-safe-4">
+        <div ref={navRef} className="relative">
+        <NavPill contenedor={navRef} activo={activePath} />
         {navSections.map((section, idx) => (
           <div key={idx} className="mb-8">
             <h3 className="px-3 text-xs font-semibold text-text-muted tracking-wider mb-3">
@@ -196,13 +250,13 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 if (item.path === '/admin/caja')        return tienePermiso(user, 'CargarCobranzas');
                 return true;
               }).map((item) => {
-                const isActive = location.pathname === item.path ||
-                  (item.path !== '/admin' && location.pathname.startsWith(item.path));
+                const isActive = esActivo(item.path);
                 const Icon = item.icon;
                 return (
                   <li key={item.name}>
                     <Link
                       to={item.path}
+                      aria-current={isActive ? 'page' : undefined}
                       onClick={() => setSidebarOpen(false)}
                       className={`flex items-center gap-3 px-3 py-2 rounded-button transition-colors relative ${
                         isActive
@@ -212,17 +266,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                     >
                       <Icon className="w-5 h-5 relative z-10" />
                       <span className="relative z-10">{item.name}</span>
-                      {item.path === '/admin/turnos' && pendientesCount > 0 && (
-                        <span className="ml-auto min-w-[18px] h-[18px] px-1 bg-amber-500 rounded-full flex items-center justify-center text-[10px] text-white font-bold leading-none relative z-10">
-                          {pendientesCount > 9 ? '9+' : pendientesCount}
+                      {contadores[item.path]?.n > 0 && (
+                        <span title={contadores[item.path].titulo} aria-label={contadores[item.path].titulo} className="ml-auto min-w-[18px] h-[18px] px-1 bg-amber-500 rounded-full flex items-center justify-center text-[10px] text-white font-bold leading-none relative z-10">
+                          {contadores[item.path].n > 9 ? '9+' : contadores[item.path].n}
                         </span>
-                      )}
-                      {isActive && (
-                        <motion.div
-                          layoutId="activeNav"
-                          className="absolute inset-0 bg-primary rounded-button -z-0"
-                          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                        />
                       )}
                     </Link>
                   </li>
@@ -231,6 +278,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             </ul>
           </div>
         ))}
+        </div>
       </div>
 
       <div className="px-4 pb-3 space-y-1">
@@ -290,12 +338,12 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {sidebarContent}
+        {renderSidebar(navMobileRef)}
       </aside>
 
       {/* Sidebar — desktop (always visible) */}
       <aside className="hidden md:flex w-[260px] bg-surface border-r border-border flex-col flex-shrink-0 z-20">
-        {sidebarContent}
+        {renderSidebar(navDesktopRef)}
       </aside>
 
       {/* Main */}
@@ -373,15 +421,19 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                         notificaciones.map((n) => (
                           <div
                             key={n.id}
+                            {...(DESTINO_NOTIFICACION[n.tipo] && {
+                              role: 'button',
+                              tabIndex: 0,
+                              onClick: () => { setBellOpen(false); navigate(DESTINO_NOTIFICACION[n.tipo]!); },
+                              onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') (e.currentTarget as HTMLElement).click(); },
+                            })}
                             className={`px-4 py-3 border-b border-border/50 last:border-0 ${
                               !n.leida ? 'bg-primary/5' : ''
-                            }`}
+                            } ${DESTINO_NOTIFICACION[n.tipo] ? 'cursor-pointer hover:bg-surface-background' : ''}`}
                           >
                             <div className="flex items-start gap-2">
                               <span
-                                className={`mt-0.5 w-2 h-2 rounded-full flex-shrink-0 ${
-                                  n.tipo === 'nuevo' ? 'bg-success' : 'bg-error'
-                                }`}
+                                className={`mt-0.5 w-2 h-2 rounded-full flex-shrink-0 ${COLOR_NOTIFICACION[n.tipo]}`}
                               />
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm text-text-primary leading-snug">{n.mensaje}</p>

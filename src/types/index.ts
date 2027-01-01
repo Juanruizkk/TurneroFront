@@ -250,8 +250,46 @@ export interface ClienteFicha {
   totalCobrado: number;
   esFrecuente: boolean;
   tieneNoShow: boolean;
+  servicioHabitual?: string | null;
+  profesionalHabitual?: string | null;
+  diasEntreVisitas?: number | null;
+  compras: ClienteCompra[];
   historial: ClienteTurnoHistorial[];
   proximosTurnos: ClienteProximoTurno[];
+}
+
+/** Bloqueo de agenda. Sin usuarioId, es de toda la sucursal. Fechas en hora local. */
+export interface Bloqueo {
+  id: string;
+  usuarioId?: string | null;
+  usuarioNombre?: string | null;
+  desde: string;
+  hasta: string;
+  /** Vacío también cuando es de un compañero y no administrás la sucursal. */
+  motivo: string;
+}
+
+export interface CrearBloqueoDto {
+  usuarioId?: string;
+  desde: string;
+  hasta: string;
+  motivo?: string;
+}
+
+export interface TurnoAfectado {
+  id: string;
+  clienteNombre: string;
+  servicioNombre: string;
+  profesionalNombre: string;
+  fechaHoraInicio: string;
+}
+
+export interface ClienteCompra {
+  numeroPedido: number;
+  fecha: string;
+  producto: string;
+  presentacion: string;
+  cantidad: number;
 }
 
 export interface ClienteTurnoHistorial {
@@ -264,6 +302,8 @@ export interface ClienteTurnoHistorial {
   totalCobrado: number;
   tuvoSena: boolean;
   tokenGestion?: string;
+  comentarios: { autor: string; texto: string }[];
+  adjuntos: { url: string; nombre: string; esImagen: boolean }[];
 }
 
 export interface ClienteProximoTurno {
@@ -438,6 +478,8 @@ export interface MovimientoCaja {
   cajaId: string;
   usuarioId: string;
   turnoId?: string;
+  pedidoId?: string;
+  cajaSesionId?: string;
   tipoMovimiento: TipoMovimientoCaja;
   medioPago: MedioPago;
   monto: number;
@@ -633,11 +675,39 @@ export interface PagoSuscripcionHistorial {
   id: string;
   planNombre: string;
   monto: number;
-  mPPaymentId: number;
+  mpPaymentId: number | null; // null si se cargó a mano
+  medioPago: MedioPago;
   fechaPago: string; // ISO
 }
 
+export interface RegistrarPagoSuscripcionDto {
+  monto: number;
+  medioPago: MedioPago;
+  fechaPago: string; // yyyy-MM-dd
+  extenderVencimiento: boolean;
+}
+
+export interface PagoRegistrado {
+  pago: PagoSuscripcionHistorial;
+  fechaVencimiento: string; // ISO
+}
+
 // ─── UI helpers ───────────────────────────────────────────────────────────────
+
+export const MEDIOS_PAGO: { valor: MedioPago; label: string }[] = [
+  { valor: 'Efectivo',      label: 'Efectivo' },
+  { valor: 'Transferencia', label: 'Transferencia' },
+  { valor: 'MercadoPago',   label: 'Mercado Pago' },
+  { valor: 'Tarjeta',       label: 'Tarjeta' },
+  { valor: 'Otro',          label: 'Otro' },
+];
+
+export const labelMedioPago = (m: MedioPago) => MEDIOS_PAGO.find((x) => x.valor === m)?.label ?? m;
+
+/** "yyyy-MM-dd" en hora local (toISOString daría el día siguiente desde las 21 h en Argentina). */
+export function fechaLocal(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 const PROF_COLORS = [
   '#B4697B',
@@ -767,6 +837,18 @@ export interface PedidoCreado {
   whatsappUrl: string;
 }
 
+export interface CobrarPedidoDto {
+  medioPago: MedioPago;
+  monto: number;
+  fechaPago?: string; // yyyy-MM-dd
+  cuotas?: { monto: number; vencimiento: string }[];
+}
+
+export interface AlertasPedidos {
+  pendientes: number;
+  conCuotaParaCobrar: number;
+}
+
 export interface Pedido {
   id: string;
   numero: number;
@@ -779,7 +861,19 @@ export interface Pedido {
   turnoId?: string;
   turnoFecha?: string;
   fechaCreacion: string;
-  medioPago?: MedioPago;
+  totalCobrado: number;
+  saldo: number;
+  pagos: { monto: number; medioPago: MedioPago; fecha: string /* yyyy-MM-dd */ }[];
+  cuotas: {
+    numero: number;
+    monto: number;
+    pendiente: number;
+    vencimiento: string; // yyyy-MM-dd
+    /** Impaga y con vencimiento hoy o anterior. */
+    paraCobrar: boolean;
+    /** Día en que se terminó de pagar (yyyy-MM-dd). */
+    pagadaEl?: string;
+  }[];
   items: {
     productoId: string;
     nombreProducto: string;

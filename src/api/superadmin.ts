@@ -8,6 +8,8 @@ import type {
   ActualizarPlanDto,
   SuscripcionSuperAdminItem,
   CambiarPlanSuperAdminDto,
+  RegistrarPagoSuscripcionDto,
+  PagoRegistrado,
 } from '../types';
 
 const BASE = '/superadmin/sucursales';
@@ -61,6 +63,9 @@ export const suscripcionesAdminApi = {
 
   extenderVencimiento: (sucursalId: string) =>
     api.post<SuscripcionSuperAdminItem>(`/superadmin/suscripciones/${sucursalId}/extender`, {}),
+
+  registrarPago: (sucursalId: string, dto: RegistrarPagoSuscripcionDto) =>
+    api.post<PagoRegistrado>(`/superadmin/suscripciones/${sucursalId}/pagos`, dto),
 
   procesarPagoManual: (paymentId: string) =>
     api.post<{ mensaje: string }>(`/suscripcion/procesar-pago/${paymentId}`, {}),

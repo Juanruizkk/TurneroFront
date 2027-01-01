@@ -25,6 +25,7 @@ import {
   ExternalLinkIcon,
   ChevronDownIcon,
 } from 'lucide-react';
+import { ClienteFichaDrawer } from '../../components/admin/ClienteFichaDrawer';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { PaymentBadge } from '../../components/ui/PaymentBadge';
 import { turnosApi } from '../../api/turnos';
@@ -178,6 +179,7 @@ export function AppointmentDetail() {
   const [errorComentario, setErrorComentario] = useState('');
   const [activeTab, setActiveTab] = useState<Tab>('info');
   const [turno, setTurno] = useState<Turno | null>(null);
+  const [fichaAbierta, setFichaAbierta] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -482,7 +484,15 @@ export function AppointmentDetail() {
                     <section>
                       <h3 className="text-lg font-heading font-bold text-text-primary mb-4">Cliente</h3>
                       <div className="bg-surface-background rounded-card p-5 border border-border">
-                        <p className="text-xl font-semibold text-text-primary mb-4">{turno.clienteNombre}</p>
+                        <div className="flex items-start justify-between gap-3 mb-4">
+                          <p className="text-xl font-semibold text-text-primary">{turno.clienteNombre}</p>
+                          <button
+                            onClick={() => setFichaAbierta(true)}
+                            className="px-3 py-1.5 text-sm font-medium rounded-button border border-border bg-surface text-primary hover:bg-primary/5 transition-colors whitespace-nowrap"
+                          >
+                            Ver ficha
+                          </button>
+                        </div>
                         <div className="flex items-center gap-3 text-text-secondary">
                           <div className="p-2 bg-surface rounded-lg border border-border">
                             <PhoneIcon className="w-4 h-4" />
@@ -923,6 +933,15 @@ export function AppointmentDetail() {
         </div>
       )}
     </AnimatePresence>
+    {turno && (
+      <ClienteFichaDrawer
+        cliente={fichaAbierta ? {
+          id: turno.clienteId, sucursalId: turno.sucursalId, nombre: turno.clienteNombre, apellido: '',
+          telefono: turno.clienteTelefono, activo: true, esFrecuente: false, tieneNoShow: false, totalTurnos: 0,
+        } : null}
+        onClose={() => setFichaAbierta(false)}
+      />
+    )}
     </>
     </ModalPortal>
   );

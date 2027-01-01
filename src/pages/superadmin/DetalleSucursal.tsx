@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeftIcon,
   BuildingIcon,
@@ -15,13 +15,16 @@ import {
   XIcon,
   ShieldCheckIcon,
   ReceiptIcon,
+  PlusIcon,
 } from 'lucide-react';
 import { superAdminApi } from '../../api/superadmin';
 import { suscripcionApi } from '../../api/suscripcion';
+import { RegistrarPagoModal } from '../../components/superadmin/RegistrarPagoModal';
 import { ToastContainer } from '../../components/ui/Toast';
 import { useToast } from '../../hooks/useToast';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
-import type { SucursalSuperAdmin, PagoSuscripcionHistorial } from '../../types';
+import type { SucursalSuperAdmin, PagoSuscripcionHistorial, PagoRegistrado } from '../../types';
+import { formatFechaCorta, labelMedioPago } from '../../types';
 
 function formatFechaLarga(iso: string) {
   return new Date(iso).toLocaleDateString('es-AR', {
@@ -76,6 +79,7 @@ export function DetalleSucursal() {
   const [historial, setHistorial] = useState<PagoSuscripcionHistorial[]>([]);
   const [loading, setLoading]     = useState(true);
   const [cambiandoSemaforo, setCambiandoSemaforo] = useState(false);
+  const [pagoModalOpen, setPagoModalOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -123,6 +127,14 @@ export function DetalleSucursal() {
     } finally {
       setCambiandoSemaforo(false);
     }
+  };
+
+  const pagoRegistrado = ({ pago, fechaVencimiento }: PagoRegistrado, extendido: boolean) => {
+    setHistorial((prev) => [pago, ...prev].sort((a, b) => b.fechaPago.localeCompare(a.fechaPago)));
+    setPagoModalOpen(false);
+    addToast('success', extendido
+      ? `Pago registrado. La suscripción vence el ${formatFechaCorta(fechaVencimiento)}.`
+      : 'Pago registrado.');
   };
 
   if (loading) {
@@ -322,7 +334,14 @@ export function DetalleSucursal() {
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
             <ReceiptIcon className="w-4 h-4 text-primary" />
           </div>
-          <h3 className="font-heading font-semibold text-text-primary">Historial de pagos</h3>
+          <h3 className="font-heading font-semibold text-text-primary flex-1">Historial de pagos</h3>
+          <button
+            onClick={() => setPagoModalOpen(true)}
+            className="flex items-center gap-2 px-3 py-2 bg-primary hover:bg-primary-dark text-white rounded-button text-sm font-medium transition-colors"
+          >
+            <PlusIcon className="w-4 h-4" />
+            Registrar pago
+          </button>
         </div>
 
         {historial.length === 0 ? (
@@ -336,7 +355,7 @@ export function DetalleSucursal() {
                 <th className="text-left px-6 py-3 font-semibold text-text-secondary">Fecha</th>
                 <th className="text-left px-6 py-3 font-semibold text-text-secondary">Plan</th>
                 <th className="text-right px-6 py-3 font-semibold text-text-secondary">Monto</th>
-                <th className="text-right px-6 py-3 font-semibold text-text-secondary hidden sm:table-cell">ID de pago</th>
+                <th className="text-right px-6 py-3 font-semibold text-text-secondary hidden sm:table-cell">Medio</th>
               </tr>
             </thead>
             <tbody>
@@ -348,13 +367,29 @@ export function DetalleSucursal() {
                   <td className="px-6 py-3 text-text-secondary whitespace-nowrap">{formatFecha(p.fechaPago)}</td>
                   <td className="px-6 py-3 font-medium text-text-primary">{p.planNombre}</td>
                   <td className="px-6 py-3 text-right font-semibold text-text-primary whitespace-nowrap">{formatPrecio(p.monto)}</td>
-                  <td className="px-6 py-3 text-right text-text-muted font-mono text-xs hidden sm:table-cell">#{p.mPPaymentId}</td>
+                  <td className="px-6 py-3 text-right text-text-secondary hidden sm:table-cell">
+                    {labelMedioPago(p.medioPago)}
+                    {p.mpPaymentId != null && (
+                      <span className="block text-text-muted font-mono text-xs">#{p.mpPaymentId}</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </motion.div>
+
+      <AnimatePresence>
+        {pagoModalOpen && (
+          <RegistrarPagoModal
+            sucursalId={sucursal.id}
+            sucursalNombre={sucursal.nombre}
+            onClose={() => setPagoModalOpen(false)}
+            onRegistrado={pagoRegistrado}
+          />
+        )}
+      </AnimatePresence>
 
       <ToastContainer toasts={toasts} onDismiss={dismiss} />
       {ConfirmDialog}

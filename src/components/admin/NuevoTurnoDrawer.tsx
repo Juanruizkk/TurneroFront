@@ -22,9 +22,11 @@ interface Props {
   onClose: () => void;
   onCreado: (turno: Turno) => void;
   defaultDate?: Date;
+  /** Cliente ya elegido, por ejemplo al agendar desde su ficha. */
+  defaultCliente?: Cliente;
 }
 
-export function NuevoTurnoDrawer({ open, onClose, onCreado, defaultDate }: Props) {
+export function NuevoTurnoDrawer({ open, onClose, onCreado, defaultDate, defaultCliente }: Props) {
   const { user } = useAuth();
   const sucursalId = user?.sucursalId ?? '';
 
@@ -116,7 +118,7 @@ export function NuevoTurnoDrawer({ open, onClose, onCreado, defaultDate }: Props
     setObservaciones('');
     setBusqueda('');
     setResultados([]);
-    setClienteSeleccionado(null);
+    setClienteSeleccionado(defaultCliente ?? null);
     setMostrarFormNuevo(false);
     setBuscadoSinResultados(false);
     setNuevoNombre('');
@@ -287,7 +289,7 @@ export function NuevoTurnoDrawer({ open, onClose, onCreado, defaultDate }: Props
       const status = (err as { status?: number })?.status;
       const msg = err instanceof Error ? err.message : '';
       if (status === 409) {
-        setErrorMsg('El profesional ya tiene un turno en ese horario. Elegí otro horario.');
+        setErrorMsg(msg || 'El profesional ya tiene un turno en ese horario. Elegí otro horario.');
       } else if (status === 400 && msg) {
         setErrorMsg(msg);
       } else {

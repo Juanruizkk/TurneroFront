@@ -2,7 +2,7 @@ import { api } from './client';
 
 export interface NotificacionDto {
   id: string;
-  tipo: 'nuevo' | 'cancelado';
+  tipo: 'nuevo' | 'cancelado' | 'pedido' | 'cuota';
   mensaje: string;
   fechaCreacion: string;
   leida: boolean;

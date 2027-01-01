@@ -544,6 +544,11 @@ export function Clientes() {
         onClose={() => setFichaCliente(null)}
         semaforo={semaforo.habilitado ? semaforo : undefined}
         onVisita={setVisitaCliente}
+        onNotas={(id, notas) => {
+          const conNotas = (c: Cliente) => (c.id === id ? { ...c, observaciones: notas } : c);
+          setClientes((prev) => prev.map(conNotas));
+          setFichaCliente((c) => c && conNotas(c));
+        }}
       />
 
       {visitaCliente && (

@@ -26,6 +26,9 @@ export const clientesApi = {
   actualizar: (id: string, dto: Partial<CrearClienteDto>) =>
     api.put<Cliente>(`/clientes/${id}`, dto),
 
+  actualizarNotas: (id: string, observaciones: string) =>
+    api.patch<void>(`/clientes/${id}/notas`, { observaciones }),
+
   archivar: (id: string) => api.post<void>(`/clientes/${id}/archivar`, {}),
 
   desarchivar: (id: string) => api.post<void>(`/clientes/${id}/desarchivar`, {}),

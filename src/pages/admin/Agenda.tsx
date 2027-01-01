@@ -2,14 +2,20 @@ import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom';
 import {
   ChevronLeftIcon, ChevronRightIcon, PlusIcon,
-  CalendarDaysIcon, CalendarIcon, CalendarRangeIcon, EyeIcon, EyeOffIcon,
+  CalendarDaysIcon, CalendarIcon, CalendarRangeIcon, EyeIcon, EyeOffIcon, BanIcon,
 } from 'lucide-react';
 import { turnosApi } from '../../api/turnos';
-import { getProfesionalColor } from '../../types';
-import type { Turno } from '../../types';
+import { bloqueosApi } from '../../api/bloqueos';
+import { fechaLocal, getProfesionalColor } from '../../types';
+import type { Bloqueo, Turno } from '../../types';
 import { useAuth, tienePermiso } from '../../contexts/AuthContext';
 import { useSignalR, type TurnoNotificacion } from '../../hooks/useSignalR';
 import { NuevoTurnoDrawer } from '../../components/admin/NuevoTurnoDrawer';
+import { BloqueoModal } from '../../components/admin/BloqueoModal';
+import { FranjaBloqueada, ListaBloqueos, minutosBloqueados } from '../../components/admin/BloqueosAgenda';
+import { ToastContainer } from '../../components/ui/Toast';
+import { useToast } from '../../hooks/useToast';
+import { useConfirmDialog } from '../../hooks/useConfirmDialog';
 
 
 const START_HOUR = 7;
@@ -361,13 +367,15 @@ function WeeklyCard({ turno, top, height, lane, totalLanes, onClick }: WeeklyCar
 interface DailyGridProps {
   profesionales: { id: string; nombre: string; color: string }[];
   turnos: Turno[];
+  bloqueos: Bloqueo[];
+  dia: Date;
   hours: number[];
   isTimeVisible: boolean;
   currentTimeMins: number;
   onClickTurno: (t: Turno) => void;
 }
 
-function DailyGrid({ profesionales, turnos, hours, isTimeVisible, currentTimeMins, onClickTurno }: DailyGridProps) {
+function DailyGrid({ profesionales, turnos, bloqueos, dia, hours, isTimeVisible, currentTimeMins, onClickTurno }: DailyGridProps) {
   const timeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -455,6 +463,10 @@ function DailyGrid({ profesionales, turnos, hours, isTimeVisible, currentTimeMin
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
                     style={{ background: `${prof.color}06` }} />
 
+                  {bloqueos.filter((b) => !b.usuarioId || b.usuarioId === prof.id).map((b) => (
+                    <FranjaBloqueada key={b.id} bloqueo={b} dia={dia} horaInicial={START_HOUR} pxPorMinuto={PX_PER_MIN} alto={GRID_H} />
+                  ))}
+
                   {profTurnos.length === 0 ? (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                       <span className="text-[11px] text-text-muted/70 font-medium">
@@ -493,6 +505,8 @@ function DailyGrid({ profesionales, turnos, hours, isTimeVisible, currentTimeMin
 interface WeeklyGridProps {
   weekDays: Date[];
   turnos: Turno[];
+  /** Solo los que valen para todos los turnos a la vista: la columna es del día, no de una persona. */
+  bloqueos: Bloqueo[];
   hours: number[];
   isTimeVisible: boolean;
   currentTimeMins: number;
@@ -500,7 +514,7 @@ interface WeeklyGridProps {
   onClickTurno: (t: Turno) => void;
 }
 
-function WeeklyGrid({ weekDays, turnos, hours, isTimeVisible, currentTimeMins, today, onClickTurno }: WeeklyGridProps) {
+function WeeklyGrid({ weekDays, turnos, bloqueos, hours, isTimeVisible, currentTimeMins, today, onClickTurno }: WeeklyGridProps) {
   const timeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -585,6 +599,9 @@ function WeeklyGrid({ weekDays, turnos, hours, isTimeVisible, currentTimeMins, t
                   background: isToday ? 'rgba(180,105,123,0.025)' : undefined,
                 }}
               >
+                {bloqueos.map((b) => (
+                  <FranjaBloqueada key={b.id} bloqueo={b} dia={day} horaInicial={START_HOUR} pxPorMinuto={PX_PER_MIN} alto={GRID_H} />
+                ))}
                 {dayTurnos.length === 0 ? (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <span
@@ -635,12 +652,13 @@ interface MonthlyGridProps {
   year: number;
   month: number;
   turnos: Turno[];
+  bloqueos: Bloqueo[];
   today: Date;
   onClickDay: (date: Date) => void;
   onClickTurno: (t: Turno) => void;
 }
 
-function MonthlyGrid({ year, month, turnos, today, onClickDay, onClickTurno }: MonthlyGridProps) {
+function MonthlyGrid({ year, month, turnos, bloqueos, today, onClickDay, onClickTurno }: MonthlyGridProps) {
   const days = getMonthDays(year, month);
   // firstDay: 0=Sun…6=Sat → convert to Mon-based (0=Mon…6=Sun)
   const rawFirst = new Date(year, month, 1).getDay();
@@ -707,6 +725,17 @@ function MonthlyGrid({ year, month, turnos, today, onClickDay, onClickTurno }: M
                 {date.getDate()}
               </button>
 
+              {bloqueos.filter((b) => minutosBloqueados(b, date)).map((b) => (
+                <span
+                  key={b.id}
+                  title={`${b.usuarioNombre ?? 'Toda la sucursal'}${b.motivo ? ` · ${b.motivo}` : ''}`}
+                  className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-200/70 text-gray-600"
+                >
+                  <BanIcon className="w-2.5 h-2.5 flex-shrink-0" />
+                  <span className="truncate">{b.usuarioNombre?.split(' ')[0] ?? (b.motivo || 'Cerrado')}</span>
+                </span>
+              ))}
+
               {/* Turno chips */}
               {dayTurnos.slice(0, MAX_CHIPS).map((t) => {
                 const color = getProfesionalColor(t.profesionalId);
@@ -758,6 +787,13 @@ export function Agenda() {
   const [profFilter, setProfFilter] = useState<string>('all');
   const [showNuevoTurno, setShowNuevoTurno] = useState(false);
   const [mostrarCancelados, setMostrarCancelados] = useState(false);
+
+  const esAdmin       = !!user?.esOwner || user?.rol === 'Administrativo';
+  const puedeBloquear = esAdmin || esProfesional;
+  const [bloqueos, setBloqueos]           = useState<Bloqueo[]>([]);
+  const [showBloqueo, setShowBloqueo]     = useState(false);
+  const { toasts, addToast, dismiss }     = useToast();
+  const { confirm, ConfirmDialog }        = useConfirmDialog();
 
   useEffect(() => {
     setLoading(true);
@@ -826,8 +862,14 @@ export function Agenda() {
         });
       }
     });
+    // Quien tiene el día bloqueado también se ve, aunque no tenga turnos
+    bloqueos.forEach((b) => {
+      if (b.usuarioId && !map.has(b.usuarioId) && minutosBloqueados(b, currentDate)) {
+        map.set(b.usuarioId, { id: b.usuarioId, nombre: b.usuarioNombre ?? '', color: getProfesionalColor(b.usuarioId) });
+      }
+    });
     return Array.from(map.values());
-  }, [dailyTurnos]);
+  }, [dailyTurnos, bloqueos, currentDate]);
 
   // ── Derived weekly ─────────────────────────────────────────────────────────
   const weekDays = useMemo(() => getWeekDays(currentDate), [currentDate]);
@@ -855,6 +897,51 @@ export function Agenda() {
       return true;
     }),
   [allTurnos, weekDays, profFilter, mostrarCancelados]);
+
+  // ── Bloqueos del período a la vista ────────────────────────────────────────
+  const [periodoDesde, periodoHasta] = useMemo(() => {
+    const y = currentDate.getFullYear(), m = currentDate.getMonth(), d = currentDate.getDate();
+    if (view === 'daily')  return [fechaLocal(currentDate), fechaLocal(new Date(y, m, d + 1))];
+    if (view === 'weekly') {
+      const l = weekDays[0];
+      return [fechaLocal(l), fechaLocal(new Date(l.getFullYear(), l.getMonth(), l.getDate() + 7))];
+    }
+    return [fechaLocal(new Date(y, m, 1)), fechaLocal(new Date(y, m + 1, 1))];
+  }, [view, currentDate, weekDays]);
+
+  const [recargaBloqueos, setRecargaBloqueos] = useState(0);
+  useEffect(() => {
+    let vigente = true;   // al cambiar rápido de día solo vale la última respuesta
+    bloqueosApi.listar(periodoDesde, periodoHasta)
+      .then((data) => {
+        if (vigente) setBloqueos(esProfesional ? data.filter((b) => !b.usuarioId || b.usuarioId === user?.userId) : data);
+      })
+      .catch(() => {
+        if (!vigente) return;
+        setBloqueos([]);
+        addToast('error', 'No se pudieron cargar los bloqueos de agenda.');
+      });
+    return () => { vigente = false; };
+  }, [periodoDesde, periodoHasta, recargaBloqueos, esProfesional, user?.userId, addToast]);
+
+  const weeklyBloqueos = bloqueos.filter((b) => !b.usuarioId || esProfesional || b.usuarioId === profFilter);
+
+  const quitarBloqueo = async (b: Bloqueo) => {
+    const ok = await confirm({
+      title: '¿Quitar el bloqueo?',
+      description: 'Esos horarios vuelven a estar disponibles para reservar.',
+      confirmLabel: 'Quitar bloqueo',
+    });
+    if (!ok) return;
+    try {
+      await bloqueosApi.eliminar(b.id);
+      setBloqueos((prev) => prev.filter((x) => x.id !== b.id));
+      addToast('success', 'Bloqueo quitado.');
+    } catch {
+      addToast('error', 'No se pudo quitar el bloqueo.');
+      setRecargaBloqueos((n) => n + 1);
+    }
+  };
 
   // ── Monthly derived ─────────────────────────────────────────────────────────
   const monthlyTurnos = useMemo(() =>
@@ -996,6 +1083,15 @@ export function Agenda() {
               >
                 {mostrarCancelados ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
               </button>
+              {puedeBloquear && (
+                <button
+                  onClick={() => setShowBloqueo(true)}
+                  aria-label="Bloquear agenda"
+                  className="p-2 rounded-button border border-border bg-surface text-text-secondary hover:bg-surface-background transition-colors touch-manipulation min-h-[32px] min-w-[32px] flex items-center justify-center"
+                >
+                  <BanIcon className="w-4 h-4" />
+                </button>
+              )}
               {puedeAgendar && (
                 <button
                   onClick={() => setShowNuevoTurno(true)}
@@ -1085,6 +1181,16 @@ export function Agenda() {
               {mostrarCancelados ? 'Ocultar cancelados' : 'Ver cancelados'}
             </button>
 
+            {puedeBloquear && (
+              <button
+                onClick={() => setShowBloqueo(true)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-button border border-border bg-surface text-text-secondary hover:bg-surface-background transition-colors touch-manipulation min-h-[32px]"
+              >
+                <BanIcon className="w-3.5 h-3.5" />
+                Bloquear
+              </button>
+            )}
+
             {puedeAgendar && (
               <button
                 onClick={() => setShowNuevoTurno(true)}
@@ -1097,6 +1203,12 @@ export function Agenda() {
           </div>
         </div>
       </div>
+
+      <ListaBloqueos
+        bloqueos={bloqueos}
+        puedeQuitar={(b) => esAdmin || (esProfesional && b.usuarioId === user?.userId)}
+        onQuitar={quitarBloqueo}
+      />
 
       {/* ── Weekly: professional filter ── */}
       {view === 'weekly' && weeklyProfesionales.length > 0 && (
@@ -1142,6 +1254,8 @@ export function Agenda() {
         <DailyGrid
           profesionales={profesionales}
           turnos={dailyTurnos}
+          bloqueos={bloqueos}
+          dia={currentDate}
           hours={hours}
           isTimeVisible={isTimeVisible}
           currentTimeMins={currentTimeMins}
@@ -1151,6 +1265,7 @@ export function Agenda() {
         <WeeklyGrid
           weekDays={weekDays}
           turnos={weeklyTurnos}
+          bloqueos={weeklyBloqueos}
           hours={hours}
           isTimeVisible={isTimeVisible}
           currentTimeMins={currentTimeMins}
@@ -1162,6 +1277,7 @@ export function Agenda() {
           year={currentDate.getFullYear()}
           month={currentDate.getMonth()}
           turnos={monthlyTurnos}
+          bloqueos={bloqueos}
           today={now}
           onClickDay={(date) => { setCurrentDate(date); setView('daily'); }}
           onClickTurno={(t) => navigate(`/admin/turno/${t.id}`)}
@@ -1177,6 +1293,20 @@ export function Agenda() {
         }}
         defaultDate={currentDate}
       />
+
+      {showBloqueo && (
+        <BloqueoModal
+          fecha={currentDate}
+          onCerrar={() => setShowBloqueo(false)}
+          onCreado={() => {
+            setShowBloqueo(false);
+            setRecargaBloqueos((n) => n + 1);
+            addToast('success', 'Agenda bloqueada.');
+          }}
+        />
+      )}
+      {ConfirmDialog}
+      <ToastContainer toasts={toasts} onDismiss={dismiss} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ModalPortal } from '../../components/ui/ModalPortal';
@@ -25,7 +25,7 @@ import { Pagination } from '../../components/ui/Pagination';
 import { useToast } from '../../hooks/useToast';
 import { usePagination } from '../../hooks/usePagination';
 import { PaymentBadge } from '../../components/ui/PaymentBadge';
-import { formatMoneda, formatFechaCorta, formatHora, formatFechaLarga } from '../../types';
+import { fechaLocal, formatMoneda, formatFechaCorta, formatHora, formatFechaLarga } from '../../types';
 import type {
   CajaInfo,
   MovimientoCaja,
@@ -59,6 +59,42 @@ const CONCEPTO_LABELS: Record<ConceptoPagoTurno, string> = {
   SaldoFinal:  'Saldo final',
   Ajuste:      'Ajuste',
 };
+
+type Origen = 'todos' | 'servicios' | 'productos' | 'otros';
+
+const ORIGENES: { valor: Origen; label: string }[] = [
+  { valor: 'todos',     label: 'Todos' },
+  { valor: 'servicios', label: 'Servicios' },
+  { valor: 'productos', label: 'Productos' },
+  { valor: 'otros',     label: 'Otros' },
+];
+
+const origenDe = (m: MovimientoCaja): Origen =>
+  m.pedidoId ? 'productos' : m.turnoId || m.tipoMovimiento === 'CobroTurno' ? 'servicios' : 'otros';
+
+const etiquetaDe = (m: MovimientoCaja) =>
+  m.conceptoPago ? CONCEPTO_LABELS[m.conceptoPago]
+  : m.pedidoId ? (isIngreso(m.tipoMovimiento) ? 'Cobro de pedido' : 'Anulación de pedido')
+  : TIPO_LABELS[m.tipoMovimiento];
+
+/** Atajos de período: siempre terminan hoy. La semana empieza el lunes. */
+const PERIODOS: { label: string; desde: () => Date }[] = [
+  { label: 'Hoy',    desde: () => new Date() },
+  { label: 'Semana', desde: () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; } },
+  { label: 'Mes',    desde: () => { const d = new Date(); d.setDate(1); return d; } },
+];
+
+const TAMANOS_PAGINA = [15, 30, 50, 100];
+
+/** Fecha y hora locales. Las de sesión llegan en UTC sin la Z. */
+function fechaHoraLocal(iso: string): string {
+  const d = new Date(/(Z|[+-]\d{2}:\d{2})$/.test(iso) ? iso : `${iso}Z`);
+  return `${d.toLocaleDateString('es-AR')} ${d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+}
+
+const PILL = 'px-3 py-1.5 rounded-full text-sm font-medium border transition-colors';
+const pill = (activa: boolean) =>
+  `${PILL} ${activa ? 'bg-primary border-primary text-white' : 'bg-surface border-border text-text-secondary hover:border-primary hover:text-primary'}`;
 
 const isIngreso = (tipo: TipoMovimientoCaja) =>
   tipo === 'CobroTurno' || tipo === 'IngresoManual';
@@ -120,12 +156,16 @@ export function Caja() {
     }
     return map;
   }, [movimientos]);
-  const [desde, setDesde] = useState(() => {
-    const d = new Date();
-    d.setDate(1);
-    return d.toISOString().split('T')[0];
-  });
-  const [hasta, setHasta] = useState(() => new Date().toISOString().split('T')[0]);
+  const [desde, setDesde] = useState(() => fechaLocal(PERIODOS[2].desde()));
+  const [hasta, setHasta] = useState(() => fechaLocal());
+  // Atajo elegido: el día 1, "Hoy" y "Mes" son las mismas fechas y no alcanza con compararlas
+  const [periodo, setPeriodo] = useState<string | null>('Mes');
+  const [origen, setOrigen] = useState<Origen>('todos');
+  const [porPagina, setPorPagina] = useState(TAMANOS_PAGINA[0]);
+  const filtrados = useMemo(
+    () => (origen === 'todos' ? movimientos : movimientos.filter((m) => origenDe(m) === origen)),
+    [movimientos, origen],
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<FormState>({ ...EMPTY_FORM });
   const [saving, setSaving] = useState(false);
@@ -137,7 +177,7 @@ export function Caja() {
 
   const { page: pageMovs, setPage: setPageMovs, totalPages: totalPagesMovs,
           paginated: paginatedMovs, total: totalMovs, pageSize: pageSizeMovs } =
-    usePagination(movimientos, 15);
+    usePagination(filtrados, porPagina);
 
   // ── Sesiones ──────────────────────────────────────────────────────────────
   const [sesionActiva, setSesionActiva] = useState<CajaSesion | null>(null);
@@ -154,12 +194,34 @@ export function Caja() {
   const [montoFinalReal, setMontoFinalReal] = useState<number>(0);
   const [obsCierre, setObsCierre] = useState('');
 
+  // Movimientos de la sesión abierta para el corte: no dependen del período ni de los filtros
+  const [movsSesion, setMovsSesion] = useState<MovimientoCaja[] | null>(null);
+
+  // Con los atajos se puede cambiar rápido de período: solo vale la última respuesta
+  const ultimaCarga = useRef(0);
   const cargarMovimientos = (cajaId: string) => {
+    const carga = ++ultimaCarga.current;
     cajaApi
       .listarMovimientos(cajaId, desde, hasta)
-      .then(setMovimientos)
+      .then((m) => { if (carga === ultimaCarga.current) setMovimientos(m); })
       .catch(() => addToast('error', 'No se pudieron cargar los movimientos.'))
-      .finally(() => setLoading(false));
+      .finally(() => { if (carga === ultimaCarga.current) setLoading(false); });
+  };
+
+  const abrirCierre = async () => {
+    if (!caja || !sesionActiva) return;
+    setMontoFinalReal(0);
+    setObsCierre('');
+    setMovsSesion(null);
+    setModalSesion('cerrar');
+    try {
+      const apertura = new Date(/(Z|[+-]\d{2}:\d{2})$/.test(sesionActiva.fechaApertura) ? sesionActiva.fechaApertura : `${sesionActiva.fechaApertura}Z`);
+      const movs = await cajaApi.listarMovimientos(caja.id, fechaLocal(apertura), fechaLocal());
+      setMovsSesion(movs.filter((m) => m.cajaSesionId === sesionActiva.id));
+    } catch {
+      setModalSesion(null);
+      addToast('error', 'No se pudieron cargar los movimientos de la sesión.');
+    }
   };
 
   const cargarSesionActiva = async (cajaId: string) => {
@@ -212,13 +274,13 @@ export function Caja() {
     if (caja && tab === 'historial') cargarHistorialSesiones(caja.id);
   }, [tab]);
 
-  const ingresos = movimientos.filter((m) => isIngreso(m.tipoMovimiento)).reduce((s, m) => s + m.monto, 0);
-  const egresos  = movimientos.filter((m) => !isIngreso(m.tipoMovimiento)).reduce((s, m) => s + m.monto, 0);
+  const ingresos = filtrados.filter((m) => isIngreso(m.tipoMovimiento)).reduce((s, m) => s + m.monto, 0);
+  const egresos  = filtrados.filter((m) => !isIngreso(m.tipoMovimiento)).reduce((s, m) => s + m.monto, 0);
   const saldo    = ingresos - egresos;
 
   // Monto esperado al cerrar (calculado reactivamente)
-  const ingresosActuales = movimientos.filter((m) => isIngreso(m.tipoMovimiento)).reduce((s, m) => s + m.monto, 0);
-  const egresosActuales  = movimientos.filter((m) => !isIngreso(m.tipoMovimiento)).reduce((s, m) => s + m.monto, 0);
+  const ingresosActuales = (movsSesion ?? []).filter((m) => isIngreso(m.tipoMovimiento)).reduce((s, m) => s + m.monto, 0);
+  const egresosActuales  = (movsSesion ?? []).filter((m) => !isIngreso(m.tipoMovimiento)).reduce((s, m) => s + m.monto, 0);
   const montoEsperadoCierre = sesionActiva
     ? sesionActiva.montoInicial + ingresosActuales - egresosActuales
     : 0;
@@ -332,7 +394,7 @@ export function Caja() {
               <UnlockIcon className="w-5 h-5 text-success flex-shrink-0" />
               <div className="text-sm">
                 <span className="font-semibold text-success">Sesión abierta</span>
-                <span className="text-text-secondary"> desde {formatFechaCorta(sesionActiva.fechaApertura)} {formatHora(sesionActiva.fechaApertura)}</span>
+                <span className="text-text-secondary"> desde {fechaHoraLocal(sesionActiva.fechaApertura)}</span>
                 <span className="text-text-secondary"> · Fondo inicial: <span className="font-medium text-text-primary">{formatMoneda(sesionActiva.montoInicial)}</span></span>
                 {sesionActiva.usuarioAperturaNombre && (
                   <span className="text-text-secondary"> · {sesionActiva.usuarioAperturaNombre}</span>
@@ -340,7 +402,7 @@ export function Caja() {
               </div>
             </div>
             <button
-              onClick={() => { setMontoFinalReal(0); setObsCierre(''); setModalSesion('cerrar'); }}
+              onClick={abrirCierre}
               className="flex items-center gap-2 bg-error hover:bg-error/90 text-white px-3 py-1.5 rounded-button text-sm font-medium transition-colors self-start sm:self-auto"
             >
               <LockIcon className="w-4 h-4" />
@@ -406,7 +468,7 @@ export function Caja() {
             <span className={`w-1.5 h-1.5 rounded-full ${sesionActiva ? 'bg-success' : 'bg-warning'}`} />
             Sesión actual: {sesionActiva ? `Abierta · fondo ${formatMoneda(sesionActiva.montoInicial)}` : 'Cerrada'}
           </span>
-          <span>· Los valores de arriba reflejan el período seleccionado</span>
+          <span>· Los valores de arriba reflejan el período y el filtro seleccionados</span>
         </div>
       )}
 
@@ -432,22 +494,51 @@ export function Caja() {
         <>
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-4 bg-surface rounded-card border border-border p-4">
-            <span className="text-sm font-medium text-text-secondary">Período:</span>
+            <div role="group" aria-label="Período" className="flex gap-2">
+              {PERIODOS.map((p) => {
+                const d = fechaLocal(p.desde());
+                const activo = periodo === p.label && desde === d && hasta === fechaLocal();
+                return (
+                  <button key={p.label} type="button" aria-pressed={activo}
+                    onClick={() => { setPeriodo(p.label); setDesde(d); setHasta(fechaLocal()); }}
+                    className={pill(activo)}>
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
             <div className="flex items-center gap-2">
               <input
                 type="date" value={desde}
-                onChange={(e) => setDesde(e.target.value)}
+                onChange={(e) => { setPeriodo(null); setDesde(e.target.value); }}
                 className="px-3 py-1.5 rounded-input border border-border bg-surface-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               />
               <MinusIcon className="w-4 h-4 text-text-muted" />
               <input
                 type="date" value={hasta}
-                onChange={(e) => setHasta(e.target.value)}
+                onChange={(e) => { setPeriodo(null); setHasta(e.target.value); }}
                 className="px-3 py-1.5 rounded-input border border-border bg-surface-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               />
             </div>
-            <span className="text-sm text-text-muted ml-auto">{movimientos.length} movimientos</span>
+            <span className="text-sm text-text-muted ml-auto">{filtrados.length} movimientos</span>
 
+            <div className="w-full flex flex-wrap items-center gap-2 pt-4 border-t border-border">
+              <div role="group" aria-label="Origen" className="flex flex-wrap gap-2">
+                {ORIGENES.map((o) => (
+                  <button key={o.valor} type="button" aria-pressed={origen === o.valor}
+                    onClick={() => { setOrigen(o.valor); setPageMovs(1); }} className={pill(origen === o.valor)}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+              <label className="flex items-center gap-2 text-sm text-text-secondary ml-auto">
+                Por página
+                <select value={porPagina} onChange={(e) => { setPorPagina(Number(e.target.value)); setPageMovs(1); }}
+                  className="px-2 py-1.5 rounded-input border border-border bg-surface-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20">
+                  {TAMANOS_PAGINA.map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+            </div>
           </div>
 
           {/* Movements Table */}
@@ -456,11 +547,11 @@ export function Caja() {
               <div className="flex justify-center py-16">
                 <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
               </div>
-            ) : movimientos.length === 0 ? (
+            ) : filtrados.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <WalletIcon className="w-12 h-12 text-text-muted mx-auto mb-4" />
                 <h3 className="font-heading font-bold text-text-primary mb-1">Sin movimientos</h3>
-                <p className="text-text-secondary text-sm">No hay movimientos en el período seleccionado.</p>
+                <p className="text-text-secondary text-sm">No hay movimientos {origen === 'todos' ? '' : `de ${ORIGENES.find((o) => o.valor === origen)?.label.toLowerCase()} `}en el período seleccionado.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -491,13 +582,13 @@ export function Caja() {
                             className={`transition-colors ${expandible ? 'cursor-pointer hover:bg-surface-background/70' : 'hover:bg-surface-background/50'} ${expanded ? 'bg-surface-background/40' : ''}`}
                           >
                             <td className="px-6 py-4 text-text-secondary whitespace-nowrap">
-                              {formatFechaCorta(m.fecha)} {formatHora(m.fecha)}
+                              {fechaHoraLocal(m.fecha)}
                             </td>
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-2">
                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${ingreso ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`}>
                                   {ingreso ? <TrendingUpIcon className="w-3 h-3" /> : <TrendingDownIcon className="w-3 h-3" />}
-                                  {m.conceptoPago ? CONCEPTO_LABELS[m.conceptoPago] : TIPO_LABELS[m.tipoMovimiento]}
+                                  {etiquetaDe(m)}
                                 </span>
                                 {expandible && (
                                   <ChevronDownIcon className={`w-3.5 h-3.5 text-text-muted transition-transform duration-150 ${expanded ? 'rotate-180' : ''}`} />
@@ -596,7 +687,7 @@ export function Caja() {
                 </table>
               </div>
             )}
-            {movimientos.length > 0 && (
+            {filtrados.length > 0 && (
               <div className="px-6 pb-4">
                 <Pagination page={pageMovs} totalPages={totalPagesMovs} total={totalMovs} pageSize={pageSizeMovs} onPageChange={setPageMovs} />
               </div>
@@ -633,11 +724,11 @@ export function Caja() {
                   {sesiones.map((s) => (
                     <tr key={s.id} className="hover:bg-surface-background/50 transition-colors">
                       <td className="px-4 py-3 text-text-secondary whitespace-nowrap">
-                        {formatFechaCorta(s.fechaApertura)} {formatHora(s.fechaApertura)}
+                        {fechaHoraLocal(s.fechaApertura)}
                       </td>
                       <td className="px-4 py-3 text-text-secondary whitespace-nowrap hidden md:table-cell">
                         {s.fechaCierre
-                          ? `${formatFechaCorta(s.fechaCierre)} ${formatHora(s.fechaCierre)}`
+                          ? fechaHoraLocal(s.fechaCierre)
                           : <span className="text-text-muted">—</span>}
                       </td>
                       <td className="px-4 py-3 text-text-primary hidden lg:table-cell">
@@ -905,7 +996,7 @@ export function Caja() {
                   </button>
                 </div>
                 <p className="text-xs text-text-muted">
-                  Apertura: {sesionActiva ? `${formatFechaCorta(sesionActiva.fechaApertura)} ${formatHora(sesionActiva.fechaApertura)}` : '—'}
+                  Apertura: {sesionActiva ? fechaHoraLocal(sesionActiva.fechaApertura) : '—'}
                   {sesionActiva?.usuarioAperturaNombre && ` · ${sesionActiva.usuarioAperturaNombre}`}
                 </p>
               </div>
@@ -982,7 +1073,7 @@ export function Caja() {
                   </button>
                   <button
                     onClick={handleCerrarSesion}
-                    disabled={sesionSaving}
+                    disabled={sesionSaving || !movsSesion}
                     className="flex-1 py-2.5 bg-error hover:bg-error/90 text-white rounded-button text-sm font-medium transition-colors disabled:opacity-50"
                   >
                     {sesionSaving ? 'Cerrando...' : 'Confirmar cierre'}
