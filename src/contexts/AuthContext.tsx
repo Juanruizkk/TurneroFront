@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { authApi } from '../api/auth';
+import { SESION_RECHAZADA } from '../api/client';
 import type { PermisoSistema, OpcionSucursal } from '../types';
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
@@ -42,6 +43,8 @@ export function tienePermiso(user: SessionUser | null, permiso: PermisoSistema):
 interface AuthContextValue {
   user: SessionUser | null;
   isAuthenticated: boolean;
+  /** True si la API cerró la sesión (no si la persona salió por su cuenta). */
+  sesionCerrada: boolean;
   login: (email: string, password: string) => Promise<LoginResult>;
   seleccionarSucursal: (seleccionToken: string, sucursalId: string) => Promise<SessionUser>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -101,6 +104,7 @@ function buildSession(response: {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(loadSession);
+  const [sesionCerrada, setSesionCerrada] = useState(false);
 
   const login = useCallback(async (email: string, password: string): Promise<LoginResult> => {
     const response = await authApi.login(email, password);
@@ -155,10 +159,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     sessionStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem('turnero_demo_sesion');
     setUser(null);
+    setSesionCerrada(false);
   }, []);
 
+  useEffect(() => {
+    const cerrar = () => { logout(); setSesionCerrada(true); };
+    window.addEventListener(SESION_RECHAZADA, cerrar);
+    return () => window.removeEventListener(SESION_RECHAZADA, cerrar);
+  }, [logout]);
+
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: user !== null, login, seleccionarSucursal, loginWithSession, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: user !== null, sesionCerrada, login, seleccionarSucursal, loginWithSession, logout }}>
       {children}
     </AuthContext.Provider>
   );

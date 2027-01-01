@@ -107,6 +107,9 @@ export function Clientes() {
 
   const { page, setPage, totalPages, paginated, total, pageSize } = usePagination(filtrados, 10);
 
+  // Al editar sin permiso el teléfono no llega de la API, y el servidor conserva el que tiene
+  const faltaTelefono = !form.telefono && !(editing && !puedeVerTelefono);
+
   const openCreate = () => {
     setEditing(null);
     setForm({ ...EMPTY_FORM, sucursalId });
@@ -127,7 +130,7 @@ export function Clientes() {
   };
 
   const handleSave = async () => {
-    if (!form.nombre || !form.apellido || !form.telefono) return;
+    if (!form.nombre || !form.apellido || faltaTelefono) return;
     setSaving(true);
     try {
       if (editing) {
@@ -521,7 +524,7 @@ export function Clientes() {
                   </button>
                   <button
                     onClick={handleSave}
-                    disabled={!form.nombre || !form.apellido || !form.telefono || saving}
+                    disabled={!form.nombre || !form.apellido || faltaTelefono || saving}
                     className="flex-1 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-button text-sm font-medium transition-colors disabled:opacity-50"
                   >
                     {saving ? 'Guardando...' : editing ? 'Actualizar' : 'Crear cliente'}

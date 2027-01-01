@@ -35,17 +35,28 @@ function getAuthHeader(): Record<string, string> {
   }
 }
 
+/** Se emite cuando la API rechaza la sesión: venció, desactivaron al usuario o le cambiaron el rol. */
+export const SESION_RECHAZADA = 'turnero:sesion-rechazada';
+
+function avisarSiRechazoLaSesion(path: string, status: number, enviado: Record<string, string>) {
+  // En /auth un 401 son credenciales incorrectas. Si el token ya cambió, la respuesta es de la sesión anterior.
+  if (status !== 401 || path.startsWith('/auth/') || !enviado.Authorization) return;
+  if (getAuthHeader().Authorization === enviado.Authorization) window.dispatchEvent(new Event(SESION_RECHAZADA));
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const auth = getAuthHeader();
   const response = await fetch(`${BASE_URL}${path}`, {
     headers: {
       'Content-Type': 'application/json',
-      ...getAuthHeader(),
+      ...auth,
       ...options?.headers,
     },
     ...options,
   });
 
   if (!response.ok) {
+    avisarSiRechazoLaSesion(path, response.status, auth);
     const body = await response.json().catch(() => ({}));
     const fallback = STATUS_MESSAGES[response.status] ?? `Error HTTP ${response.status}`;
     throw new ApiError(body.message ?? fallback, response.status);
@@ -58,13 +69,15 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 // Función específica para multipart/form-data — NO establece Content-Type
 // para que el browser calcule automáticamente el boundary correcto.
 async function requestForm<T>(path: string, body: FormData): Promise<T> {
+  const auth = getAuthHeader();
   const response = await fetch(`${BASE_URL}${path}`, {
     method: 'POST',
     body,
-    headers: { ...getAuthHeader() },
+    headers: auth,
   });
 
   if (!response.ok) {
+    avisarSiRechazoLaSesion(path, response.status, auth);
     const data = await response.json().catch(() => ({ message: `Error HTTP ${response.status}` }));
     throw new ApiError(data.message ?? `Error HTTP ${response.status}`, response.status);
   }

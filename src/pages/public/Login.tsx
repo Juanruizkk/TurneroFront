@@ -12,7 +12,7 @@ type LoginStep = 'credentials' | 'select-branch';
 export function Login() {
   const navigate               = useNavigate();
   const location               = useLocation();
-  const { login, seleccionarSucursal } = useAuth();
+  const { login, seleccionarSucursal, sesionCerrada } = useAuth();
 
   const from              = (location.state as { from?: string })?.from ?? null;
   const passwordReseteado = (location.state as { passwordReseteado?: boolean })?.passwordReseteado ?? false;
@@ -136,6 +136,13 @@ export function Login() {
                 <CheckCircleIcon className="w-4 h-4 text-green-600 flex-shrink-0" />
                 <p className="text-sm text-green-700">Contraseña actualizada. Podés iniciar sesión.</p>
               </motion.div>
+            )}
+
+            {sesionCerrada && !error && (
+              <div role="status" className="flex items-center gap-2.5 p-3 bg-amber-50 border border-amber-200 rounded-input mb-5">
+                <AlertCircleIcon className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                <p className="text-sm text-amber-800">Tu sesión se cerró. Volvé a iniciar sesión para continuar.</p>
+              </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
