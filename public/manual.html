@@ -653,6 +653,11 @@
 
       <div class="nav-section">Catalogo</div>
       <a href="#servicios">Servicios</a>
+      <a href="#productos">Productos</a>
+      <a href="#pedidos">Pedidos</a>
+
+      <div class="nav-section">Seguimiento</div>
+      <a href="#semaforo">Semáforo de clientes</a>
 
       <div class="nav-section">Equipo</div>
       <a href="#equipo">Usuarios y roles</a>
@@ -725,6 +730,14 @@
           <div class="feature-card">
             <strong>Reportes</strong>
             <p>Estadisticas de turnos, ingresos y clientes exportables a PDF y Excel.</p>
+          </div>
+          <div class="feature-card">
+            <strong>Productos y pedidos</strong>
+            <p>Tienda en tu página, con pedidos por WhatsApp y control de stock.</p>
+          </div>
+          <div class="feature-card">
+            <strong>Semáforo de clientes</strong>
+            <p>Mirá quién dejó de venir y escribile en un clic.</p>
           </div>
           <div class="feature-card">
             <strong>Notificaciones</strong>
@@ -1258,6 +1271,149 @@
       </section>
 
       <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- PRODUCTOS -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="section" id="productos">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </div>
+          <h2>Productos</h2>
+        </div>
+        <p>Desde <strong>Menú lateral &rarr; Productos</strong> cargás lo que vendés en tu local. Tus clientes lo ven en tu página pública y hacen el pedido por WhatsApp.</p>
+        <img class="screenshot" src="capturas/productos.png" alt="Listado de productos con precio, stock y acciones">
+        <div class="callout info">
+          <span class="callout-icon">&#8505;</span>
+          <div>Solo el <strong>Owner</strong> y los usuarios con rol <strong>Administrativo</strong> ven y modifican esta sección.</div>
+        </div>
+
+        <h3>Crear o editar un producto</h3>
+        <p>Hacé clic en <strong>+ Nuevo producto</strong>, o en el ícono de lápiz para editar uno existente.</p>
+        <img class="screenshot" src="capturas/producto_editar.png" style="max-width:460px;" alt="Formulario de un producto con precio, presentación e imágenes">
+        <table class="config-table">
+          <thead><tr><th>Campo</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td>Nombre y precio</td><td>Son obligatorios. El precio se muestra en la moneda del negocio.</td></tr>
+            <tr><td>Categoría</td><td>Opcional. Agrupa los productos y permite filtrarlos en la tienda. Ej: "Barba".</td></tr>
+            <tr><td>Presentación y contenido</td><td>Cómo viene cada pieza (unidad, frasco, pomo, pote, caja, pack, par o kit) y cuánto trae. Ej: "Frasco 250 ml". Siempre se vende por cantidades enteras.</td></tr>
+            <tr><td>Stock inicial</td><td>Solo aparece al crear el producto. Después se cambia con el botón <strong>Stock</strong>.</td></tr>
+            <tr><td>Avisar con stock de</td><td>Opcional. Cuando el stock llega a ese número, el producto se marca como "Stock bajo" en el listado.</td></tr>
+            <tr><td>Imágenes</td><td>Hasta 4 por producto. La primera es la portada.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Actualizar el stock</h3>
+        <p>Hacé clic en <strong>Stock</strong>, escribí la cantidad de unidades y elegí <strong>Sumar</strong> o <strong>Restar</strong>. El stock también baja solo cuando confirmás un pedido.</p>
+
+        <h3>Ocultar un producto</h3>
+        <p>El ícono del ojo desactiva el producto: deja de verse en la tienda, pero conserva sus datos. El mismo botón lo vuelve a activar.</p>
+        <div class="callout warning">
+          <span class="callout-icon">&#9888;</span>
+          <div>Para que la tienda se vea, tu negocio necesita un teléfono que sirva para WhatsApp en <a href="#ajustes-contacto">Ajustes &rarr; Contacto</a>. Si falta, el sistema te lo avisa arriba del listado.</div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- PEDIDOS -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="section" id="pedidos">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <h2>Pedidos</h2>
+        </div>
+        <p>Cada vez que un cliente arma un carrito en tu página, el pedido queda en <strong>Menú lateral &rarr; Pedidos</strong> con sus datos, los productos y el total. Ahí mismo tenés el link a su WhatsApp para coordinar el pago y la entrega.</p>
+        <img class="screenshot" src="capturas/pedidos.png" alt="Pedidos pendientes con los botones Confirmar y Cancelar pedido">
+        <div class="callout info">
+          <span class="callout-icon">&#8505;</span>
+          <div>Acceden el <strong>Owner</strong> y los roles <strong>Administrativo</strong> y <strong>Caja</strong>. Solo el Owner y Administrativo pueden anular un cobro.</div>
+        </div>
+
+        <h3>Estados de un pedido</h3>
+        <table class="config-table">
+          <thead><tr><th>Estado</th><th>Qué significa</th><th>Stock</th></tr></thead>
+          <tbody>
+            <tr><td>Pendiente</td><td>El cliente lo envió y todavía no lo aceptaste.</td><td>No cambia.</td></tr>
+            <tr><td>Confirmado</td><td>Lo aceptaste. Si no alcanza el stock, el sistema no deja confirmarlo.</td><td>Se descuenta.</td></tr>
+            <tr><td>Cobrado</td><td>Registraste el pago y el ingreso quedó en Caja.</td><td>No cambia.</td></tr>
+            <tr><td>Cancelado</td><td>Se canceló antes de cobrarlo.</td><td>Vuelve, si ya estaba confirmado.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Atender un pedido</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Coordiná por WhatsApp</strong><p>Hacé clic en el teléfono del cliente para abrir el chat.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Confirmá el pedido</strong><p>Hacé clic en <strong>Confirmar</strong>. El stock se descuenta en ese momento.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Registrá el cobro</strong><p>Cuando el cliente pague, hacé clic en <strong>Registrar cobro</strong> y elegí el medio de pago. Necesitás una sesión de caja abierta.</p></div></div>
+        </div>
+        <p>Si te equivocaste al cobrar, buscá el pedido en la pestaña <strong>Cobrados</strong> y hacé clic en <strong>Anular cobro</strong>. Se registra un retiro en la caja abierta y el pedido vuelve a Confirmado.</p>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- SEMÁFORO DE CLIENTES -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="section" id="semaforo">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          </div>
+          <h2>Semáforo de clientes</h2>
+        </div>
+        <p>El semáforo te muestra hace cuánto no viene cada cliente, para que sepas a quién escribirle. Lo ves en <strong>Menú lateral &rarr; Clientes</strong>.</p>
+        <div class="callout info">
+          <span class="callout-icon">&#8505;</span>
+          <div>Es una función opcional que MetaTurnos habilita por sucursal. Si no la ves y te interesa, pedila desde <strong>Reportar un problema</strong>, en el menú lateral.</div>
+        </div>
+        <img class="screenshot" src="capturas/semaforo_clientes.png" alt="Lista de clientes con el color del semáforo y los filtros">
+
+        <h3>Qué significa cada color</h3>
+        <table class="config-table">
+          <thead><tr><th>Color</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td>Verde</td><td>Vino hace poco: hasta 7 días.</td></tr>
+            <tr><td>Amarillo</td><td>Ya le tocaría volver: entre 8 y 14 días.</td></tr>
+            <tr><td>Rojo</td><td>Hace rato que no viene: 15 días o más.</td></tr>
+            <tr><td>Gris (Sin visitas)</td><td>Todavía no tiene ninguna visita registrada.</td></tr>
+          </tbody>
+        </table>
+        <p>Esos días son los valores iniciales. Podés cambiarlos en Ajustes.</p>
+        <p>Cuenta como visita un turno <strong>Completado</strong> o <strong>cobrado</strong>. Una seña sola no alcanza, y los turnos cancelados no cuentan.</p>
+
+        <h3>Registrar una visita sin turno</h3>
+        <p>Si alguien vino sin reservar, hacé clic en el ícono de calendario de su fila, o en <strong>Vino hoy</strong> dentro de su ficha. Podés elegir otra fecha, por ejemplo para cargar la última visita de tus clientes de siempre. Esto no registra ningún cobro.</p>
+
+        <h3>Recordarle a un cliente que vuelva</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Filtrá por "Para recordar"</strong><p>Muestra a los clientes en amarillo y rojo, primero los que hace más que no vienen. No incluye a los que ya tienen turno ni a los que les escribiste hace poco.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Hacé clic en el ícono de WhatsApp</strong><p>Se abre el chat con el mensaje ya escrito y el link para reservar.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Enviá el mensaje</strong><p>Podés retocarlo antes. El sistema registra quién lo hizo y el cliente sale de la lista por 7 días.</p></div></div>
+        </div>
+        <img class="screenshot" src="capturas/semaforo_ficha.png" style="max-width:460px;" alt="Ficha de un cliente con la última visita, el recordatorio y los botones para deshacer">
+        <p>Si al final no enviaste el mensaje, o cargaste mal una visita, abrí la ficha del cliente y usá <strong>Deshacer recordatorio</strong> o <strong>Deshacer visita</strong>.</p>
+
+        <h3>Configurar los días y el mensaje</h3>
+        <p>En <strong>Ajustes &rarr; Semáforo</strong> definís los días de cada color, cuánto esperar después de un recordatorio y el texto del mensaje. Al terminar, hacé clic en <strong>Guardar semáforo</strong>.</p>
+        <img class="screenshot" src="capturas/semaforo_ajustes.png" alt="Configuración del semáforo en Ajustes">
+        <table class="config-table">
+          <thead><tr><th>Variable</th><th>Se reemplaza por</th></tr></thead>
+          <tbody>
+            <tr><td>{{ClienteNombre}}</td><td>El nombre del cliente.</td></tr>
+            <tr><td>{{Dias}}</td><td>Los días que pasaron desde su última visita.</td></tr>
+            <tr><td>{{Sucursal}}</td><td>El nombre de tu negocio.</td></tr>
+            <tr><td>{{LinkReserva}}</td><td>El link a tu página de reservas.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Quién puede hacer cada cosa</h3>
+        <ul>
+          <li><strong>Ver los colores y registrar visitas:</strong> todo el equipo.</li>
+          <li><strong>Enviar recordatorios:</strong> Owner, Administrativo y quienes tengan el permiso "Ver teléfonos".</li>
+          <li><strong>Cambiar los días y el mensaje:</strong> solo Owner y Administrativo.</li>
+        </ul>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
       <!-- 15. EQUIPO -->
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <section class="section" id="equipo">
@@ -1340,7 +1496,7 @@
             <tr><td>Agendar turnos</td><td>Permite crear nuevos turnos desde la agenda.</td></tr>
             <tr><td>Editar turnos</td><td>Permite modificar el estado, horario y profesional de un turno existente.</td></tr>
             <tr><td>Cargar cobranzas</td><td>Permite registrar pagos en el detalle de un turno (requiere sesion de caja abierta).</td></tr>
-            <tr><td>Ver telefonos</td><td>Permite ver el telefono del cliente en el detalle del turno. Si no tiene este permiso, el campo aparece oculto.</td></tr>
+            <tr><td>Ver telefonos</td><td>Permite ver el telefono del cliente en el detalle del turno. Si no tiene este permiso, el campo aparece oculto. También habilita enviar recordatorios desde el <a href="#semaforo">semáforo de clientes</a>.</td></tr>
             <tr><td>Gestionar ajustes</td><td>Permite acceder y modificar la seccion de Ajustes del negocio.</td></tr>
           </tbody>
         </table>
@@ -1366,6 +1522,12 @@
               <tr><td>Ver telefonos de clientes</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-opt">Permiso</td><td class="perm-opt">Permiso</td></tr>
               <tr><td>Gestionar equipo</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
               <tr><td>Gestionar servicios</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
+              <tr><td>Gestionar productos</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
+              <tr><td>Atender y cobrar pedidos</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-yes">&#10003;</td></tr>
+              <tr><td>Anular el cobro de un pedido</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
+              <tr><td>Ver el semáforo y registrar visitas</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td></tr>
+              <tr><td>Enviar recordatorios del semáforo</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-opt">Permiso</td><td class="perm-opt">Permiso</td></tr>
+              <tr><td>Configurar el semáforo</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
               <tr><td>Gestionar ajustes</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-opt">Permiso</td><td class="perm-no">&#8212;</td></tr>
               <tr><td>Ver reportes</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
             </tbody>
@@ -1560,6 +1722,15 @@
           <span class="callout-icon">&#9998;</span>
           <div>Comparte tu URL publica en redes sociales, en tu bio de Instagram, en tu tarjeta de presentacion o en tu sitio web. Los clientes no necesitan descargar ninguna app ni crear ninguna cuenta para reservar.</div>
         </div>
+        <h3>Comprar productos</h3>
+        <p>Si tenés productos activos, en tu página aparece el botón <strong>Ver productos</strong>. También se ofrecen al terminar una reserva.</p>
+        <img class="screenshot" src="capturas/tienda.png" alt="Tienda pública con productos y el botón Ver carrito">
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>El cliente arma su carrito</strong><p>Elige los productos y las cantidades. No puede pedir más de lo que hay en stock.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Completa sus datos</strong><p>Nombre, teléfono y, si quiere, una nota.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Envía el pedido por WhatsApp</strong><p>Se abre un chat con tu negocio y el detalle ya escrito. El pago y la entrega se coordinan por ahí, y el pedido te queda en la sección <a href="#pedidos">Pedidos</a>.</p></div></div>
+        </div>
+        <img class="screenshot" src="capturas/tienda_carrito.png" alt="Carrito con los productos, el total y los datos del cliente">
       </section>
 
       <!-- ── Instalar la app ── -->
