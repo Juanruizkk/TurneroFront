@@ -46,15 +46,20 @@ export function SemaforoAjustes({ inicial }: { inicial: SemaforoConfig }) {
     }
   };
 
+  // El rojo empieza el día siguiente al último amarillo: son el mismo límite visto de los dos lados.
+  const rojo    = amarillo === '' ? '' : String(a + 1);
+  const setRojo = (valor: string) => setAmarillo(valor === '' ? '' : String(Number(valor) - 1));
+
   const campos = [
     { id: 'sem-verde',    punto: 'bg-green-500', label: 'Verde hasta',    valor: verde,    set: setVerde,    max: 365 },
     { id: 'sem-amarillo', punto: 'bg-amber-400', label: 'Amarillo hasta', valor: amarillo, set: setAmarillo, max: 730 },
+    { id: 'sem-rojo',     punto: 'bg-red-500',   label: 'Rojo desde',     valor: rojo,     set: setRojo,     max: 731 },
   ];
 
   return (
     <div className="space-y-5">
       <div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {campos.map((c) => (
             <div key={c.id}>
               <label htmlFor={c.id} className="flex items-center gap-2 text-sm font-medium text-text-secondary mb-1.5">
@@ -64,18 +69,16 @@ export function SemaforoAjustes({ inicial }: { inicial: SemaforoConfig }) {
             </div>
           ))}
         </div>
-        {!errorForm && (
-          <p className="flex items-center gap-2 text-sm text-text-secondary mt-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500" /> Rojo desde {a + 1} días sin venir.
-          </p>
-        )}
+        <p className="text-xs text-text-secondary mt-1.5">
+          Días desde la última visita. Si cambiás el amarillo o el rojo, el otro se ajusta solo.
+        </p>
       </div>
 
       <div>
         <label htmlFor="sem-pausa" className="block text-sm font-medium text-text-secondary mb-1.5">
           Días de espera después de un recordatorio
         </label>
-        <input id="sem-pausa" type="number" min={1} max={365} value={pausa} onChange={(e) => setPausa(e.target.value)} className={`${inputCls} sm:max-w-[calc(50%-0.5rem)]`} />
+        <input id="sem-pausa" type="number" min={1} max={365} value={pausa} onChange={(e) => setPausa(e.target.value)} className={`${inputCls} sm:max-w-[calc((100%-2rem)/3)]`} />
         <p className="text-xs text-text-secondary mt-1">Durante esos días el cliente no aparece en "Para recordar".</p>
       </div>
 
