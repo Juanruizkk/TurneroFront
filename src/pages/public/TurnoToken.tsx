@@ -10,6 +10,7 @@ import {
   AlertCircleIcon,
   PhoneIcon,
   AlertTriangleIcon,
+  StarIcon,
 } from 'lucide-react';
 import logo from '../../assets/logo.png';
 import { turnosApi } from '../../api/turnos';
@@ -107,6 +108,24 @@ export function TurnoToken() {
               </div>
               <StatusBadge estado={turno.estado} />
             </div>
+
+            {turno.resenaUrl && (
+              <section className="bg-surface rounded-card border border-border shadow-sm p-5 mb-6 text-center">
+                <h3 className="text-lg font-heading font-bold text-text-primary">¿Cómo te fue?</h3>
+                <p className="text-sm text-text-secondary mt-1 mb-4">
+                  Contalo en Google. Ayuda a que otras personas nos conozcan.
+                </p>
+                <a
+                  href={turno.resenaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white px-4 py-3 rounded-button font-medium transition-colors text-sm"
+                >
+                  <StarIcon className="w-4 h-4 flex-shrink-0" />
+                  Dejar una reseña en Google
+                </a>
+              </section>
+            )}
 
             {/* Card de turno */}
             <div className="bg-surface rounded-card border border-border shadow-sm divide-y divide-border mb-6">

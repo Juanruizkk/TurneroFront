@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   BuildingIcon, TagIcon, MapPinIcon, ClockIcon,
   SettingsIcon, SaveIcon, CheckIcon, GlobeIcon, PhoneIcon,
-  MailIcon, Loader2Icon, AlertCircleIcon, LinkIcon, PlugIcon, BotIcon, GaugeIcon, SparklesIcon,
+  MailIcon, Loader2Icon, AlertCircleIcon, LinkIcon, PlugIcon, BotIcon, GaugeIcon, SparklesIcon, StarIcon,
 } from 'lucide-react';
 import { useAuth, tienePermiso } from '../../contexts/AuthContext';
 import { ajustesApi } from '../../api/ajustes';
@@ -17,6 +17,10 @@ import { IntegracionPentaBot } from '../../components/admin/IntegracionPentaBot'
 import { SucursalImageUploader } from '../../components/admin/SucursalImageUploader';
 import type { AjustesSucursal, DiaSemana, FranjaHoraria, ModoConfirmacionTurnos, SemaforoConfig } from '../../types';
 import { DIAS_SEMANA, DIAS_LABELS, RUBROS_DISPONIBLES, MONEDAS } from '../../types';
+
+/** Mismo criterio que la API: el botón le llega por email a los clientes, así que solo lleva a Google. */
+const linkResenasValido = (link?: string) =>
+  !link?.trim() || /^https:\/\/([a-z0-9-]+\.)*(g\.page|goo\.gl|share\.google|google\.com(\.[a-z]{2})?)\/\S+$/i.test(link.trim());
 
 // ─── Default state ────────────────────────────────────────────────────────────
 
@@ -46,6 +50,7 @@ const defaultForm = (): AjustesSucursal => ({
   moneda: 'ARS',
   direccion: '',
   googleMapsUrl: '',
+  googleResenasUrl: '',
   telefono: '',
   email: '',
   horariosAtencion: defaultHorarios(),
@@ -253,10 +258,14 @@ export function Ajustes() {
   // Save
   const handleSave = async () => {
     if (!user?.sucursalId) return;
+    if (!linkResenasValido(form.googleResenasUrl)) {
+      setError('Revisá el link para reseñas: tiene que ser de Google.');
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
-      const updated = await ajustesApi.actualizar(user.sucursalId, form);
+      const updated = await ajustesApi.actualizar(user.sucursalId, { ...form, googleResenasUrl: form.googleResenasUrl?.trim() });
       setForm({
         ...updated,
         horariosAtencion:
@@ -549,6 +558,26 @@ export function Ajustes() {
                     placeholder="https://maps.app.goo.gl/..."
                   />
                 </div>
+              </Field>
+
+              <Field
+                label="Link para reseñas de Google"
+                hint="Opcional. Si lo cargás, después de la visita le pedimos al cliente una reseña por email, una sola vez, y le mostramos el botón en la página de su turno. Lo copiás desde tu Perfil de Empresa en Google, en la opción para pedir reseñas."
+              >
+                <div className="relative">
+                  <StarIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+                  <input
+                    type="url"
+                    className={`${inputCls} pl-9`}
+                    value={form.googleResenasUrl ?? ''}
+                    onChange={(e) => set('googleResenasUrl', e.target.value)}
+                    aria-invalid={!linkResenasValido(form.googleResenasUrl)}
+                    placeholder="https://g.page/r/.../review"
+                  />
+                </div>
+                {!linkResenasValido(form.googleResenasUrl) && (
+                  <p className="text-xs text-error mt-1">Tiene que ser un link de Google que empiece con https://</p>
+                )}
               </Field>
 
               <Field label="Teléfono">
