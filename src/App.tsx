@@ -87,8 +87,8 @@ export function App() {
           <Route path="/admin/turnos"   element={<ProtectedRoute><AdminRoute><Agenda /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/clientes" element={<ProtectedRoute><AdminRoute><Clientes /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/servicios" element={<ProtectedRoute><AdminRoute><Servicios /></AdminRoute></ProtectedRoute>} />
-          <Route path="/admin/productos" element={<ProtectedRoute><AdminRoute><Productos /></AdminRoute></ProtectedRoute>} />
-          <Route path="/admin/pedidos" element={<ProtectedRoute><AdminRoute><Pedidos /></AdminRoute></ProtectedRoute>} />
+          <Route path="/admin/productos" element={<ProtectedRoute roles={['Administrativo']}><AdminRoute><Productos /></AdminRoute></ProtectedRoute>} />
+          <Route path="/admin/pedidos" element={<ProtectedRoute roles={['Administrativo', 'Caja']}><AdminRoute><Pedidos /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/caja"     element={<ProtectedRoute><AdminRoute><Caja /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/usuarios" element={<ProtectedRoute><AdminRoute><Usuarios /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/ajustes"   element={<ProtectedRoute><AdminRoute><Ajustes /></AdminRoute></ProtectedRoute>} />

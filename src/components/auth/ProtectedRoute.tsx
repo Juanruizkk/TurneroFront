@@ -5,7 +5,7 @@ import type { RolSession } from '../../contexts/AuthContext';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  /** Si se especifica, solo estos roles pueden acceder */
+  /** Si se especifica, solo estos roles (y siempre el Owner) pueden acceder */
   roles?: RolSession[];
   /** Si true, solo el SuperAdmin puede acceder */
   soloSuperAdmin?: boolean;
@@ -28,7 +28,7 @@ export function ProtectedRoute({ children, roles, soloSuperAdmin }: ProtectedRou
     return <Navigate to="/superadmin" replace />;
   }
 
-  if (roles && !roles.includes(user!.rol)) {
+  if (roles && !user!.esOwner && !roles.includes(user!.rol)) {
     return <Navigate to="/admin" replace />;
   }
 
