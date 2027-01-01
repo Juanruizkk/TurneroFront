@@ -471,7 +471,7 @@
 
     .step-content { flex: 1; }
     .step-content p { margin: 0; font-size: 0.9rem; }
-    .step-content strong { display: block; margin-bottom: 0.2rem; font-size: 0.92rem; }
+    .step-content > strong { display: block; margin-bottom: 0.2rem; font-size: 0.92rem; }
 
     /* ── Permission matrix ── */
     .perm-matrix {
@@ -645,6 +645,7 @@
 
       <div class="nav-section">Agenda</div>
       <a href="#agenda">Vista de turnos</a>
+      <a href="#agenda-bloqueos">Bloquear la agenda</a>
       <a href="#turno-detalle">Detalle del turno</a>
       <a href="#turno-estados">Estados de los turnos</a>
       <a href="#turno-pagos">Pagos</a>
@@ -656,7 +657,11 @@
       <a href="#productos">Productos</a>
       <a href="#pedidos">Pedidos</a>
 
+      <div class="nav-section">Finanzas</div>
+      <a href="#caja">Caja</a>
+
       <div class="nav-section">Seguimiento</div>
+      <a href="#ficha-cliente">Ficha del cliente</a>
       <a href="#semaforo">Semáforo de clientes</a>
 
       <div class="nav-section">Equipo</div>
@@ -980,7 +985,7 @@
           <h2>Agenda — Vista de turnos</h2>
         </div>
 
-        <p>La agenda es el corazon del panel. Desde aca podras ver todos los turnos programados, navegar entre fechas y crear nuevos turnos. Accedes desde <strong>Menu lateral &rarr; Agenda</strong>.</p>
+        <p>La agenda es el corazon del panel. Desde aca podras ver todos los turnos programados, navegar entre fechas y crear nuevos turnos. Accedes desde <strong>Menu lateral &rarr; Turnos</strong>.</p>
 
         <img class="screenshot" src="capturas/Vista_turnos.png" alt="Agenda en vista diaria con varios profesionales">
 
@@ -1028,6 +1033,47 @@
       </section>
 
       <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- BLOQUEAR LA AGENDA -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="section" id="agenda-bloqueos">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+          </div>
+          <h2>Bloquear la agenda</h2>
+        </div>
+        <p>Usalo para vacaciones, feriados o unas horas en las que no se atiende. Mientras dura el bloqueo, esos horarios no aparecen en tu página de reservas y tampoco se pueden cargar desde el panel.</p>
+
+        <h3>Crear un bloqueo</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Hacé clic en Bloquear</strong><p>Está en <strong>Menú lateral &rarr; Turnos</strong>, al lado de <strong>+ Nuevo turno</strong>.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Elegí de quién es</strong><p>Puede ser una persona del equipo o <strong>Toda la sucursal</strong>.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Indicá cuándo</strong><p><strong>Días completos</strong>, con fecha de inicio y de fin, o <strong>Unas horas</strong> de un mismo día.</p></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Agregá un motivo, si querés</strong><p>Los clientes nunca lo ven.</p></div></div>
+          <div class="step"><div class="step-num">5</div><div class="step-content"><strong>Confirmá con Bloquear</strong><p>Si ya había turnos en ese horario, aparecen listados antes de confirmar.</p></div></div>
+        </div>
+        <img class="screenshot" src="capturas/agenda_bloquear.png" style="max-width:460px;" alt="Formulario para bloquear la agenda con el aviso de un turno ya dado">
+        <div class="callout warning">
+          <span class="callout-icon">&#9888;</span>
+          <div>Bloquear <strong>no cancela</strong> los turnos que ya estaban dados. Hacé clic en cada uno de la lista para abrirlo, y avisale al cliente.</div>
+        </div>
+
+        <h3>Ver y quitar un bloqueo</h3>
+        <p>En las vistas de día y semana, el horario bloqueado queda rayado. En la vista de mes, el día muestra una etiqueta gris.</p>
+        <img class="screenshot" src="capturas/agenda_bloqueada.png" alt="Agenda del día con la columna de una profesional rayada por vacaciones">
+        <p>Arriba de la agenda están los bloqueos de las fechas que estás viendo. Para quitar uno, hacé clic en la <strong>X</strong> y confirmá: los horarios vuelven a estar disponibles.</p>
+        <p>En la vista de semana con el filtro <strong>Todos</strong>, solo se rayan los bloqueos de toda la sucursal. Para ver rayados los de una persona, filtrá por su nombre.</p>
+
+        <h3>Quién puede bloquear</h3>
+        <ul>
+          <li><strong>Owner y Administrativo:</strong> a cualquier persona o a toda la sucursal.</li>
+          <li><strong>Profesional:</strong> solo su propia agenda.</li>
+          <li><strong>Caja:</strong> no puede bloquear.</li>
+        </ul>
+        <p>El motivo del bloqueo de una persona lo ven ella, el Owner y los administrativos. El de toda la sucursal lo ve todo el equipo.</p>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
       <!-- 9. DETALLE DEL TURNO -->
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <section class="section" id="turno-detalle">
@@ -1061,6 +1107,7 @@
           <li><strong>No Show:</strong> registra que el cliente no se presento.</li>
           <li><strong>Registrar pago:</strong> abre el modal de pago (requiere sesion de caja abierta).</li>
           <li><strong>WhatsApp:</strong> despliega un menu con dos opciones de recordatorio (24 hs y 3 hs). Hace clic para abrir WhatsApp con el mensaje pre-cargado.</li>
+          <li><strong>Ver ficha:</strong> está junto a los datos del cliente y abre su <a href="#ficha-cliente">ficha</a>, con las notas y el historial.</li>
         </ul>
       </section>
 
@@ -1336,7 +1383,7 @@
           <tbody>
             <tr><td>Pendiente</td><td>El cliente lo envió y todavía no lo aceptaste.</td><td>No cambia.</td></tr>
             <tr><td>Confirmado</td><td>Lo aceptaste. Si no alcanza el stock, el sistema no deja confirmarlo.</td><td>Se descuenta.</td></tr>
-            <tr><td>Cobrado</td><td>Registraste el pago y el ingreso quedó en Caja.</td><td>No cambia.</td></tr>
+            <tr><td>Cobrado</td><td>El cliente pagó el total y el ingreso quedó en Caja.</td><td>No cambia.</td></tr>
             <tr><td>Cancelado</td><td>Se canceló antes de cobrarlo.</td><td>Vuelve, si ya estaba confirmado.</td></tr>
           </tbody>
         </table>
@@ -1345,9 +1392,109 @@
         <div class="steps">
           <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Coordiná por WhatsApp</strong><p>Hacé clic en el teléfono del cliente para abrir el chat.</p></div></div>
           <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Confirmá el pedido</strong><p>Hacé clic en <strong>Confirmar</strong>. El stock se descuenta en ese momento.</p></div></div>
-          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Registrá el cobro</strong><p>Cuando el cliente pague, hacé clic en <strong>Registrar cobro</strong> y elegí el medio de pago. Necesitás una sesión de caja abierta.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Registrá el cobro</strong><p>Cuando el cliente pague, hacé clic en <strong>Registrar cobro</strong>, elegí si paga <a href="#pedidos-cuotas">todo, una parte o en cuotas</a> y el medio de pago. Si te pagó otro día, cambiá la <strong>Fecha del cobro</strong>: queda guardada en el pedido, y la plata se suma a la caja abierta hoy. Necesitás una sesión de caja abierta.</p></div></div>
         </div>
-        <p>Si te equivocaste al cobrar, buscá el pedido en la pestaña <strong>Cobrados</strong> y hacé clic en <strong>Anular cobro</strong>. Se registra un retiro en la caja abierta y el pedido vuelve a Confirmado.</p>
+
+        <h3 id="pedidos-cuotas">Cobrar una parte o en cuotas</h3>
+        <ul>
+          <li><strong>Todo:</strong> cobra el saldo completo.</li>
+          <li><strong>Una parte:</strong> escribís cuánto paga ahora. El resto queda como saldo.</li>
+          <li><strong>En cuotas:</strong> definís a mano el monto y el vencimiento de cada cuota, con un anticipo opcional. <strong>Repartir en partes iguales</strong> hace la cuenta por vos.</li>
+        </ul>
+        <img class="screenshot" src="capturas/pedido_cuotas_cobro.png" style="max-width:460px;" alt="Cobro de un pedido en tres cuotas con un anticipo">
+        <p>El pedido sigue en Confirmado hasta que se paga completo. Mientras tanto, lo encontrás en la pestaña <strong>Con saldo</strong>, con los pagos hechos y el estado de cada cuota. Para cobrar la siguiente, hacé clic en <strong>Registrar cobro</strong>: el monto de la cuota ya viene cargado.</p>
+        <img class="screenshot" src="capturas/pedido_cuotas.png" alt="Pedido con pago parcial, saldo y una cuota para cobrar">
+
+        <h3>Avisos de pedidos y cuotas</h3>
+        <ul>
+          <li><strong>Pedido nuevo:</strong> aparece en la campanita en el momento, sin recargar la página.</li>
+          <li><strong>Cuota para cobrar:</strong> la campanita avisa una vez, el día que vence.</li>
+          <li><strong>Número junto a Pedidos, en el menú:</strong> suma los pedidos pendientes y los que tienen una cuota para cobrar.</li>
+        </ul>
+        <img class="screenshot" src="capturas/pedidos_aviso.png" alt="Campanita con los avisos de pedidos nuevos y el número junto a Pedidos en el menú">
+
+        <h3>Anular un cobro</h3>
+        <p>Si te equivocaste al cobrar, buscá el pedido en <strong>Cobrados</strong> o en <strong>Con saldo</strong> y hacé clic en <strong>Anular cobro</strong>. Se registra un retiro en la caja abierta por todo lo que había pagado, se borran las cuotas y el pedido vuelve a Confirmado.</p>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- CAJA -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="section" id="caja">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/></svg>
+          </div>
+          <h2>Caja</h2>
+        </div>
+        <p>En <strong>Menú lateral &rarr; Caja</strong> ves toda la plata que entra y sale: cobros de turnos, cobros de pedidos, gastos y retiros.</p>
+        <img class="screenshot" src="capturas/caja.png" alt="Caja con los totales, los filtros y la lista de movimientos">
+        <div class="callout info">
+          <span class="callout-icon">&#8505;</span>
+          <div>Acceden el <strong>Owner</strong>, los roles <strong>Administrativo</strong> y <strong>Caja</strong>, y los profesionales con permiso para registrar pagos.</div>
+        </div>
+
+        <h3>Abrir la caja</h3>
+        <p>Hacé clic en <strong>Abrir sesión</strong> y cargá el fondo inicial, es decir, la plata con la que arrancás. Sin una sesión abierta no se pueden registrar cobros ni movimientos.</p>
+
+        <h3>Registrar un movimiento</h3>
+        <p>Los cobros de turnos y pedidos se suman solos. Para el resto, usá <strong>Registrar movimiento</strong> y elegí el tipo, por ejemplo <em>Gasto</em>, <em>Retiro</em> o <em>Ingreso manual</em>.</p>
+
+        <h3>Filtrar los movimientos</h3>
+        <ul>
+          <li><strong>Período:</strong> <strong>Hoy</strong>, <strong>Semana</strong> (desde el lunes) o <strong>Mes</strong> (desde el día 1). También podés poner las fechas a mano.</li>
+          <li><strong>Origen:</strong> <strong>Servicios</strong> muestra los cobros de turnos, <strong>Productos</strong> los de pedidos y <strong>Otros</strong> los gastos, retiros e ingresos manuales.</li>
+          <li><strong>Por página:</strong> cuántos movimientos ver a la vez.</li>
+        </ul>
+        <p>Los totales de Ingresos, Egresos y Saldo neto cambian según el período y el origen elegidos.</p>
+
+        <h3>Cerrar la caja</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Hacé clic en Cerrar caja</strong><p>Se abre el corte, con el fondo inicial, los ingresos y los egresos de la sesión. Los filtros no lo modifican.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Cargá cuánto contaste</strong><p>Debajo ves la diferencia con lo que debería haber.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Confirmá el cierre</strong><p>Queda guardado en la pestaña <strong>Historial de sesiones</strong>.</p></div></div>
+        </div>
+        <img class="screenshot" src="capturas/caja_cierre.png" style="max-width:460px;" alt="Corte de caja con lo que debería haber, lo contado y la diferencia">
+        <div class="callout info">
+          <span class="callout-icon">&#8505;</span>
+          <div><strong>Debería haber</strong> suma todos los medios de pago, no solo el efectivo. Tenelo en cuenta al contar.</div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- FICHA DEL CLIENTE -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="section" id="ficha-cliente">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <h2>Ficha del cliente</h2>
+        </div>
+        <p>Reúne todo lo que sabés de un cliente, para que cualquiera del equipo lo atienda bien. Se abre haciendo clic en su nombre en <strong>Menú lateral &rarr; Clientes</strong>, o con <strong>Ver ficha</strong> desde el detalle de un turno.</p>
+        <img class="screenshot" src="capturas/cliente_ficha.png" style="max-width:460px;" alt="Ficha de un cliente con notas, costumbres, productos comprados e historial">
+
+        <h3>Qué muestra</h3>
+        <table class="config-table">
+          <thead><tr><th>Dato</th><th>Detalle</th></tr></thead>
+          <tbody>
+            <tr><td>Notas</td><td>Alergias, preferencias o lo que haya que recordar. Las puede editar todo el equipo.</td></tr>
+            <tr><td>Costumbres</td><td>Qué se hace habitualmente y con quién. Desde la tercera visita, también cada cuántos días viene.</td></tr>
+            <tr><td>Resumen</td><td>Cantidad de turnos, total cobrado, ausencias (No Show) y cancelaciones.</td></tr>
+            <tr><td>Productos comprados</td><td>Los pedidos hechos desde un turno suyo o con su mismo teléfono.</td></tr>
+            <tr><td>Turnos</td><td>Los próximos y el historial, con los comentarios y las fotos de cada uno. Hacé clic en un turno para abrirlo.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Escribir una nota</h3>
+        <p>Hacé clic en <strong>Agregar</strong> o en <strong>Editar</strong>, escribí el texto (hasta 500 caracteres) y hacé clic en <strong>Guardar notas</strong>.</p>
+
+        <h3>Dar un turno desde la ficha</h3>
+        <p>Hacé clic en <strong>Agendar turno</strong>. Se abre el formulario con el cliente ya elegido.</p>
+        <div class="callout info">
+          <span class="callout-icon">&#8505;</span>
+          <div>El teléfono del cliente solo lo ven quienes tienen el permiso "Ver teléfonos".</div>
+        </div>
       </section>
 
       <!-- ══════════════════════════════════════════════════════════════════ -->
@@ -1518,6 +1665,8 @@
               <tr><td>Ver su propia agenda</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td></tr>
               <tr><td>Crear turnos</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-opt">Permiso</td><td class="perm-no">&#8212;</td></tr>
               <tr><td>Editar turnos</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-opt">Permiso</td><td class="perm-no">&#8212;</td></tr>
+              <tr><td>Bloquear la agenda de cualquiera o de toda la sucursal</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
+              <tr><td>Bloquear su propia agenda</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td></tr>
               <tr><td>Registrar pagos</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-opt">Permiso</td><td class="perm-yes">&#10003;</td></tr>
               <tr><td>Ver telefonos de clientes</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-opt">Permiso</td><td class="perm-opt">Permiso</td></tr>
               <tr><td>Gestionar equipo</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
@@ -1525,6 +1674,7 @@
               <tr><td>Gestionar productos</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
               <tr><td>Atender y cobrar pedidos</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-yes">&#10003;</td></tr>
               <tr><td>Anular el cobro de un pedido</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
+              <tr><td>Ver la ficha del cliente y editar sus notas</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td></tr>
               <tr><td>Ver el semáforo y registrar visitas</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td></tr>
               <tr><td>Enviar recordatorios del semáforo</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-opt">Permiso</td><td class="perm-opt">Permiso</td></tr>
               <tr><td>Configurar el semáforo</td><td class="perm-yes">&#10003;</td><td class="perm-yes">&#10003;</td><td class="perm-no">&#8212;</td><td class="perm-no">&#8212;</td></tr>
@@ -1653,6 +1803,7 @@
 
         <h3>Notificaciones en tiempo real (panel admin)</h3>
         <p>El panel se actualiza automaticamente via websockets (SignalR). Esto significa que si un cliente reserva un turno o cancela uno desde el booking publico, la agenda del staff se actualiza al instante sin necesidad de recargar la pagina.</p>
+        <p>La campanita también avisa de los pedidos nuevos y de las cuotas que vencen. Esos avisos los ven el Owner, los administrativos y el rol Caja.</p>
 
         <h3>Link de gestion del cliente</h3>
         <p>Cada turno tiene un link unico e intransferible que se envia al cliente por email. Con ese link el cliente puede:</p>
