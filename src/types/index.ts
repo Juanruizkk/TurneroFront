@@ -96,6 +96,7 @@ export interface AjustesSucursal {
   moneda: string;
   direccion: string;
   googleMapsUrl?: string;
+  googleResenasUrl?: string;
   telefono: string;
   email: string;
   horariosAtencion: HorariosAtencion;
@@ -334,6 +335,8 @@ export interface Turno {
   precioServicio: number;
   montoSena?: number;
   totalCobrado: number;
+  /** Solo en la página pública del turno, y solo si ya fue una visita. */
+  resenaUrl?: string | null;
 }
 
 // ─── SuperAdmin ───────────────────────────────────────────────────────────────

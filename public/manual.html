@@ -663,6 +663,7 @@
       <div class="nav-section">Seguimiento</div>
       <a href="#ficha-cliente">Ficha del cliente</a>
       <a href="#semaforo">Semáforo de clientes</a>
+      <a href="#resenas">Reseñas en Google</a>
       <a href="#asistente">Conectar con Claude</a>
 
       <div class="nav-section">Equipo</div>
@@ -814,7 +815,7 @@
 
         <p>Estos datos aparecen en tu perfil publico para que los clientes sepan donde encontrarte y como comunicarse.</p>
 
-        <img class="screenshot" src="capturas/Ajustes_Contacto.jpg" alt="Seccion Contacto y ubicacion en Ajustes">
+        <img class="screenshot" src="capturas/resenas_ajustes.png" alt="Seccion Contacto y ubicacion en Ajustes">
 
         <table class="config-table">
           <thead>
@@ -825,6 +826,7 @@
             <tr><td>Telefono</td><td>Numero de contacto. Incluir codigo de pais si corresponde. Ej: +54 11 1234-5678.</td></tr>
             <tr><td>Email de contacto</td><td>Correo que se muestra en el perfil publico (puede ser distinto al email de tu cuenta).</td></tr>
             <tr><td>URL de Google Maps</td><td>Enlace directo al local en Google Maps. Cuando esta configurado, aparece un boton "Como llegar" en tu perfil publico que lleva al cliente directamente al mapa. Para obtenerlo, buscas tu negocio en Google Maps, haces clic en "Compartir" y copias el enlace.</td></tr>
+            <tr><td>Link para reseñas de Google</td><td>Con este enlace MetaTurnos les pide una reseña a tus clientes después de la visita. Ver <a href="#resenas">Reseñas en Google</a>.</td></tr>
           </tbody>
         </table>
 
@@ -1565,6 +1567,43 @@
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <!-- 15. EQUIPO -->
       <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="section" id="resenas">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+          </div>
+          <h2>Reseñas en Google</h2>
+        </div>
+        <p>Después de cada visita, MetaTurnos puede invitar al cliente a dejar una reseña en tu ficha de Google Maps.</p>
+
+        <h3>Cómo activarlo</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Copiá tu link de reseñas</strong><p>Entrá a tu Perfil de Empresa en Google y buscá la opción para pedir reseñas. Es distinto del link que muestra dónde queda el local.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Pegalo en MetaTurnos</strong><p>En <strong>Ajustes &rarr; Contacto y ubicación</strong>, en <strong>Link para reseñas de Google</strong>, y guardá.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Probalo</strong><p>Abrí el link en tu celular: tiene que aparecer la ventana de Google con las estrellas.</p></div></div>
+        </div>
+        <img class="screenshot" src="capturas/resenas_ajustes.png" alt="Campo Link para reseñas de Google en Ajustes">
+
+        <h3>Qué recibe el cliente</h3>
+        <ul>
+          <li><strong>Un email:</strong> sale entre 1 hora y 48 horas después de que terminó el turno, de 9 a 21 hs. Cada cliente lo recibe una sola vez, aunque vuelva.</li>
+          <li><strong>Un botón en la página de su turno:</strong> lo ve cuando abre el enlace de su turno después de la visita.</li>
+        </ul>
+        <img class="screenshot" src="capturas/resenas_email.png" style="max-width:520px;" alt="Email que pregunta cómo te fue, con el botón para dejar una reseña en Google">
+        <img class="screenshot" src="capturas/resenas_turno.png" style="max-width:420px;" alt="Página del turno con el botón para dejar una reseña en Google">
+
+        <h3>A quién se le pide</h3>
+        <p>A quien tiene email cargado y cuyo turno está <strong>Completado</strong> o cobrado más allá de la seña. No se le pide a quien canceló o faltó sin pagar. Cuando activás la función no se les escribe a los clientes de antes: solo cuentan los turnos de las últimas 48 horas.</p>
+        <div class="callout tip">
+          <span class="callout-icon">&#9998;</span>
+          <div>Marcá los turnos como <strong>Completado</strong> o registrá el cobro el mismo día. Si lo hacés más de 48 horas después, el email no sale.</div>
+        </div>
+        <div class="callout info">
+          <span class="callout-icon">&#8505;</span>
+          <div>Google no permite ofrecer descuentos o regalos a cambio de una reseña, ni pedirla solo a los clientes contentos. Para dejar de pedirlas, borrá el link y guardá.</div>
+        </div>
+      </section>
+
       <section class="section" id="asistente">
         <div class="section-header">
           <div class="section-icon">
