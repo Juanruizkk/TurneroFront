@@ -42,6 +42,7 @@ import { Caja } from './pages/admin/Caja';
 import { Usuarios } from './pages/admin/Usuarios';
 import { Ajustes } from './pages/admin/Ajustes';
 import { Reportes } from './pages/admin/Reportes';
+import { Comisiones } from './pages/admin/Comisiones';
 import { SuscripcionPage } from './pages/admin/SuscripcionPage';
 import { OnboardingWizard } from './pages/admin/OnboardingWizard';
 
@@ -93,6 +94,7 @@ export function App() {
           <Route path="/admin/usuarios" element={<ProtectedRoute><AdminRoute><Usuarios /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/ajustes"   element={<ProtectedRoute><AdminRoute><Ajustes /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/reportes"     element={<ProtectedRoute><AdminRoute><Reportes /></AdminRoute></ProtectedRoute>} />
+          <Route path="/admin/comisiones"   element={<ProtectedRoute roles={['Administrativo', 'Profesional']}><AdminRoute><Comisiones /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/suscripcion" element={<ProtectedRoute><AdminRoute><SuscripcionPage /></AdminRoute></ProtectedRoute>} />
           <Route path="/admin/onboarding" element={<ProtectedRoute><OnboardingWizard /></ProtectedRoute>} />
 

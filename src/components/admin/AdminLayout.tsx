@@ -15,6 +15,7 @@ import {
   ScissorsIcon,
   WalletIcon,
   BarChart3Icon,
+  PercentIcon,
   SettingsIcon,
   ClockIcon,
   SearchIcon,
@@ -85,6 +86,7 @@ const navSections = [
     title: 'FINANZAS',
     items: [
       { name: 'Reportes', path: '/admin/reportes', icon: BarChart3Icon },
+      { name: 'Comisiones', path: '/admin/comisiones', icon: PercentIcon },
     ],
   },
   {
@@ -246,6 +248,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 if (item.path === '/admin/productos')   return esAdmin;
                 if (item.path === '/admin/pedidos')     return esAdmin || user?.rol === 'Caja';
                 if (item.path === '/admin/ajustes')     return esAdmin || tienePermiso(user, 'GestionarAjustes');
+                if (item.path === '/admin/comisiones')  return esAdmin || user?.rol === 'Profesional';
                 if (item.path === '/admin/suscripcion') return user?.esOwner ?? false;
                 if (item.path === '/admin/caja')        return tienePermiso(user, 'CargarCobranzas');
                 return true;
