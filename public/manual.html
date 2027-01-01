@@ -663,6 +663,7 @@
       <div class="nav-section">Seguimiento</div>
       <a href="#ficha-cliente">Ficha del cliente</a>
       <a href="#semaforo">Semáforo de clientes</a>
+      <a href="#asistente">Conectar con Claude</a>
 
       <div class="nav-section">Equipo</div>
       <a href="#equipo">Usuarios y roles</a>
@@ -1563,6 +1564,46 @@
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <!-- 15. EQUIPO -->
       <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="section" id="asistente">
+        <div class="section-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4"/><path d="M17 17h4"/></svg>
+          </div>
+          <h2>Conectar con Claude</h2>
+        </div>
+        <p>Si usás Claude, el asistente de Anthropic, podés pedirle que agende turnos, registre pagos o te diga a quién recordarle, sin abrir el panel.</p>
+        <div class="callout info">
+          <span class="callout-icon">&#8505;</span>
+          <div>Es una función opcional que MetaTurnos habilita por sucursal. Si no la ves y te interesa, pedila desde <strong>Reportar un problema</strong>, en el menú lateral.</div>
+        </div>
+
+        <h3>Cómo conectarlo</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Copiá la dirección</strong><p>Está en <strong>Ajustes &rarr; Integraciones</strong>, en la tarjeta <strong>Conectar con Claude</strong>.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Agregala en Claude</strong><p>Entrá a claude.ai desde la computadora, abrí los conectores en la configuración, agregá un conector personalizado y pegá la dirección.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Aceptá el permiso</strong><p>Se abre MetaTurnos. Entrá con tu cuenta, revisá que sea tu negocio y hacé clic en <strong>Permitir</strong>. Después también lo podés usar desde el celular.</p></div></div>
+        </div>
+        <img class="screenshot" src="capturas/asistente_ajustes.png" alt="Tarjeta Conectar con Claude en Ajustes, con la dirección para copiar y las conexiones activas">
+        <img class="screenshot" src="capturas/asistente_permiso.png" style="max-width:460px;" alt="Pantalla de permiso que pregunta si querés conectar Claude con tu negocio">
+
+        <h3>Qué le podés pedir</h3>
+        <table class="config-table">
+          <thead><tr><th>Pedido</th><th>Qué hace</th></tr></thead>
+          <tbody>
+            <tr><td>"Agendale un corte a Juan Pérez mañana a las 10"</td><td>Busca al cliente por nombre o teléfono y agenda. Si hay dos Juan Pérez, no está claro el servicio o el horario está ocupado, te pregunta antes de agendar.</td></tr>
+            <tr><td>"Registrá el pago de Ana, en efectivo"</td><td>Te muestra el turno, el monto y el medio, y lo registra en la caja cuando confirmás. La caja tiene que estar abierta.</td></tr>
+            <tr><td>"¿A quién le recuerdo de los amarillos?"</td><td>Te lista los clientes según el <a href="#semaforo">semáforo</a> y prepara el mensaje de WhatsApp. Lo enviás vos.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Permisos y privacidad</h3>
+        <ul>
+          <li>Cada persona conecta su propia cuenta, y Claude solo puede hacer lo que ella puede según su <a href="#permisos">rol y sus permisos</a>.</li>
+          <li>Los datos que le pidas, como nombres de clientes, montos y teléfonos, pasan por Anthropic, la empresa que hace Claude.</li>
+          <li>Para cortar el acceso, hacé clic en <strong>Desconectar</strong> en esa misma tarjeta. Quien administra el negocio puede desconectar a cualquiera del equipo.</li>
+        </ul>
+      </section>
+
       <section class="section" id="equipo">
         <div class="section-header">
           <div class="section-icon">

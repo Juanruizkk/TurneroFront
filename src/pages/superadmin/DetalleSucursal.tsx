@@ -69,6 +69,32 @@ function InfoRow({ icon: Icon, label, value }: {
   );
 }
 
+function FuncionOpcional({ id, nombre, descripcion, activa, ocupado, onCambiar }: {
+  id: string; nombre: string; descripcion: string; activa: boolean; ocupado: boolean; onCambiar: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div>
+        <p id={`${id}-label`} className="text-sm font-medium text-text-primary">{nombre}</p>
+        <p className="text-sm text-text-secondary mt-0.5">{descripcion}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={activa}
+        aria-labelledby={`${id}-label`}
+        onClick={onCambiar}
+        disabled={ocupado}
+        className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 ${
+          activa ? 'bg-primary' : 'bg-slate-300'
+        }`}
+      >
+        <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${activa ? 'translate-x-6' : 'translate-x-1'}`} />
+      </button>
+    </div>
+  );
+}
+
 export function DetalleSucursal() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -78,7 +104,7 @@ export function DetalleSucursal() {
   const [sucursal, setSucursal]   = useState<SucursalSuperAdmin | null>(null);
   const [historial, setHistorial] = useState<PagoSuscripcionHistorial[]>([]);
   const [loading, setLoading]     = useState(true);
-  const [cambiandoSemaforo, setCambiandoSemaforo] = useState(false);
+  const [cambiandoFuncion, setCambiandoFuncion] = useState(false);
   const [pagoModalOpen, setPagoModalOpen] = useState(false);
 
   useEffect(() => {
@@ -115,17 +141,15 @@ export function DetalleSucursal() {
     }
   };
 
-  const toggleSemaforo = async () => {
-    if (!sucursal) return;
-    setCambiandoSemaforo(true);
+  const cambiarFuncion = async (nombre: string, cambiar: () => Promise<SucursalSuperAdmin>) => {
+    setCambiandoFuncion(true);
     try {
-      const updated = await superAdminApi.cambiarSemaforo(sucursal.id, !sucursal.semaforoHabilitado);
-      setSucursal(updated);
-      addToast('success', `Semáforo de clientes ${updated.semaforoHabilitado ? 'habilitado' : 'deshabilitado'}.`);
+      setSucursal(await cambiar());
+      addToast('success', `${nombre}: cambio guardado.`);
     } catch {
-      addToast('error', 'No se pudo cambiar el semáforo de clientes.');
+      addToast('error', `No se pudo cambiar ${nombre.toLowerCase()}.`);
     } finally {
-      setCambiandoSemaforo(false);
+      setCambiandoFuncion(false);
     }
   };
 
@@ -300,26 +324,23 @@ export function DetalleSucursal() {
       {/* Funciones opcionales */}
       <div className="bg-surface rounded-card border border-border p-6">
         <h3 className="font-heading font-semibold text-text-primary mb-4">Funciones opcionales</h3>
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p id="semaforo-label" className="text-sm font-medium text-text-primary">Semáforo de clientes</p>
-            <p className="text-sm text-text-secondary mt-0.5">
-              Muestra hace cuánto no viene cada cliente y permite recordarle por WhatsApp. Si lo apagás, no se borra nada.
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={sucursal.semaforoHabilitado}
-            aria-labelledby="semaforo-label"
-            onClick={toggleSemaforo}
-            disabled={cambiandoSemaforo}
-            className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 ${
-              sucursal.semaforoHabilitado ? 'bg-primary' : 'bg-slate-300'
-            }`}
-          >
-            <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${sucursal.semaforoHabilitado ? 'translate-x-6' : 'translate-x-1'}`} />
-          </button>
+        <div className="space-y-5">
+          <FuncionOpcional
+            id="semaforo"
+            nombre="Semáforo de clientes"
+            descripcion="Muestra hace cuánto no viene cada cliente y permite recordarle por WhatsApp. Si lo apagás, no se borra nada."
+            activa={sucursal.semaforoHabilitado}
+            ocupado={cambiandoFuncion}
+            onCambiar={() => cambiarFuncion('Semáforo de clientes', () => superAdminApi.cambiarSemaforo(sucursal.id, !sucursal.semaforoHabilitado))}
+          />
+          <FuncionOpcional
+            id="asistentes"
+            nombre="Asistentes (Claude)"
+            descripcion="Cada persona del equipo puede conectar su cuenta de Claude para agendar, cobrar y ver a quién recordarle. Si lo apagás, las conexiones dejan de funcionar en el momento."
+            activa={sucursal.asistentesHabilitado}
+            ocupado={cambiandoFuncion}
+            onCambiar={() => cambiarFuncion('Asistentes', () => superAdminApi.cambiarAsistentes(sucursal.id, !sucursal.asistentesHabilitado))}
+          />
         </div>
       </div>
 

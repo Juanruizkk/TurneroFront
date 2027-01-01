@@ -4,13 +4,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   BuildingIcon, TagIcon, MapPinIcon, ClockIcon,
   SettingsIcon, SaveIcon, CheckIcon, GlobeIcon, PhoneIcon,
-  MailIcon, Loader2Icon, AlertCircleIcon, LinkIcon, PlugIcon, BotIcon, GaugeIcon,
+  MailIcon, Loader2Icon, AlertCircleIcon, LinkIcon, PlugIcon, BotIcon, GaugeIcon, SparklesIcon,
 } from 'lucide-react';
 import { useAuth, tienePermiso } from '../../contexts/AuthContext';
 import { ajustesApi } from '../../api/ajustes';
 import { semaforoApi } from '../../api/semaforo';
 import { SemaforoAjustes } from '../../components/admin/SemaforoAjustes';
 import { SlugEditor } from '../../components/admin/SlugEditor';
+import { AsistentesConectados } from '../../components/admin/AsistentesConectados';
+import { asistentesApi, type AsistentesEstado } from '../../api/asistentes';
 import { IntegracionPentaBot } from '../../components/admin/IntegracionPentaBot';
 import { SucursalImageUploader } from '../../components/admin/SucursalImageUploader';
 import type { AjustesSucursal, DiaSemana, FranjaHoraria, ModoConfirmacionTurnos, SemaforoConfig } from '../../types';
@@ -178,6 +180,15 @@ export function Ajustes() {
       .catch(() => setError('No se pudieron cargar los ajustes del semáforo de clientes.'));
   }, [esAdmin, user?.sucursalId]);
 
+  // Conectar Claude: solo aparece si la plataforma lo habilitó
+  const [asistentes, setAsistentes] = useState<AsistentesEstado | null>(null);
+  useEffect(() => {
+    if (!user?.sucursalId) return;
+    asistentesApi.estado()
+      .then((a) => setAsistentes(a.habilitado ? a : null))
+      .catch(() => setError('No se pudieron cargar los asistentes conectados.'));
+  }, [user?.sucursalId]);
+
   const textarea24hRef = useRef<HTMLTextAreaElement>(null);
   const textarea3hRef  = useRef<HTMLTextAreaElement>(null);
 
@@ -199,6 +210,7 @@ export function Ajustes() {
     });
   };
 
+  const asistentesRef = useRef<HTMLDivElement>(null);
   const refs = [
     useRef<HTMLDivElement>(null),
     useRef<HTMLDivElement>(null),
@@ -896,6 +908,17 @@ export function Ajustes() {
                 <p className="text-sm text-text-muted">No se encontró el ID de la sucursal.</p>
               )}
             </SectionCard>
+
+            {asistentes && (
+              <SectionCard
+                sectionRef={asistentesRef}
+                icon={SparklesIcon}
+                title="Conectar con Claude"
+                description="Agendá, cobrá y mirá a quién recordarle escribiéndole o hablándole a tu asistente."
+              >
+                <AsistentesConectados inicial={asistentes} />
+              </SectionCard>
+            )}
 
             {/* ── SECCIÓN 7: SEMÁFORO DE CLIENTES ────────────────────── */}
             {semaforo && (
